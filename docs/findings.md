@@ -891,8 +891,8 @@ per scenario, every method from the same run; `results/gm_acic_att`: rep 0 of ea
 77 ACIC settings, paired with `feddsm_acic_att` / `feddsm_acic_flex_att` (same data seeds
 and truths). GenMatch = `gm_xps` (X + pooled PS logit; D&S settings on IST, reduced budget
 on ACIC). Table: `results/checks/genmatch_compare.csv`
-(`experiments/checks/genmatch_compare.py`). Accuracy only. IST obs_site ATE: 29 reps (rep 0
-still running on Narval). z = paired squared-error difference vs FedDSM / SE (> 2: FedDSM
+(`experiments/checks/genmatch_compare.py`). Accuracy only. All 30 reps everywhere (obs_site
+ATE rep 0 added 2026-11-17). z = paired squared-error difference vs FedDSM / SE (> 2: FedDSM
 better). Pooled-PS numbers here are Narval's (machine-dependent, N14).
 
 "Best other" = lowest RMSE outside FedDSM's config, GenMatch's config and DSM-RF.
@@ -901,7 +901,7 @@ better). Pooled-PS numbers here are Narval's (machine-dependent, N14).
 |---|---|---|---|---|---|---|
 | IST obs_good ATE | 1.45 | 1.45 (z 0.0) | 1.34 (−0.7) | 1.80 | 1.35 (−1.1) | Meta-SW AIPW 1.18 (−2.2) |
 | IST obs_poor ATE | 2.01 | 2.88 (3.7) | 2.20 (0.8) | 4.23 | 1.66 (−1.9) | AIPW RF 2.18 (0.8) |
-| IST obs_site ATE (29) | 1.50 | 2.51 (2.3) | 1.75 (0.8) | 3.48 | 1.62 (0.7) | pooled AIPW 1.85 (1.5) |
+| IST obs_site ATE | 1.56 | 2.55 (2.4) | 1.82 (0.9) | 3.61 | 1.68 (0.7) | pooled AIPW 1.83 (1.2) |
 | IST obs_good ATT | 1.30 | 1.81 (1.8) | 1.92 (2.0) | 1.38 | 1.39 (0.7) | Fed-IPW, FedAvg MW 1.33 (0.2) |
 | IST obs_poor ATT | 1.69 | 1.89 (0.8) | 2.34 (2.0) | 2.93 | 1.74 (0.3) | AIPW RF 2.01 (1.4) |
 | IST obs_site ATT | 1.60 | 1.91 (1.1) | 2.39 (2.4) | 2.64 | 1.84 (1.1) | Fed-AIPW, NN MW 1.57 (−0.2) |
@@ -913,7 +913,7 @@ better). Pooled-PS numbers here are Narval's (machine-dependent, N14).
   obs_site ATT (z 2.0, 2.4; obs_good ATT 1.98) and ACIC: 5 of 8 settings. Bias adjustment helps GenMatch on the ATE and hurts it
   on the IST ATT.
 - **GenMatch never reaches its own balance target** (all balance p-values > 0.05) on IST
-  obs_* (0/89 ATE, 0/90 ATT; median min p 7e-9 and 5e-6) or ACIC (0/77); single-arm 17/30.
+  obs_* (0/90 ATE, 0/90 ATT; median min p 7e-9 and 5e-6) or ACIC (0/77); single-arm 17/30.
   With n = 3,000 and 300+ balance columns, the p-value criterion is unattainable.
 - **Cost:** median GenMatch runtime per dataset (one core) ≈ 14–16 h (IST ATE),
   5–8 h (IST ATT), 46 min (single-arm), 4.3 h (ACIC, reduced budget); FedDSM < 2 s
@@ -922,16 +922,16 @@ better). Pooled-PS numbers here are Narval's (machine-dependent, N14).
   on single-arm the two tie (N15).
 - **Balance (bal_* columns; median max |SMD|, pooled SD, 31 patient covariates on IST from
   `results/checks/ist_balance_rows.csv`, X on ACIC from the runs' key).** FedDSM / GM / Maha /
-  pooled IPW: obs_good ATE 0.068 / 0.058 / 0.143 / 0.103; obs_poor ATE 0.137 / 0.177 / 0.386
-  / 0.186; obs_site ATE 0.116 / 0.118 / 0.276 / 0.149; obs_good ATT 0.050 / 0.086 / 0.168 /
+  pooled IPW: obs_good ATE 0.068 / 0.058 / 0.143 / 0.103; obs_poor ATE 0.134 / 0.188 / 0.388
+  / 0.186; obs_site ATE 0.115 / 0.120 / 0.289 / 0.151; obs_good ATT 0.050 / 0.086 / 0.168 /
   0.080; obs_poor ATT 0.178 / 0.190 / 0.456 / 0.324; obs_site ATT 0.122 / 0.145 / 0.318 /
   0.181; single_arm 0.106 / 0.128 / 0.317 / 0.173; ACIC 0.057 / 0.163 / 0.200 / 0.099.
   Covariate balance tracks accuracy only loosely: GenMatch's best balance (obs_good ATE)
   buys no accuracy, and in obs_site ATT FedDSM with the covariate-only PS balances the
   patient covariates better than the site-aware one (0.091 vs 0.122) but leaves the
   countries unbalanced (0.341 vs 0.081) and is far less accurate (2.76 vs 1.60 pp).
-  The IST balance check predates the Narval reruns: obs_poor ATE 25 and obs_site ATE 23
-  datasets of 30; rerun it on Narval after the last GenMatch task.
+  Balance on all 30 datasets per scenario (rerun on Narval 2026-11-17, after the last
+  GenMatch task; the rebuilt GenMatch matches reproduce the stored estimates to 1e-16).
 
 ### N17. Membership inference on shared statistics: sensitivity to n and d (E1, 2026-11-16)
 

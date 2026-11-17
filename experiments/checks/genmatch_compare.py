@@ -40,7 +40,8 @@ BAL_METHOD = {  # balance-check method -> labels in the runs ({t} = "" for ATE, 
     "Fed-IPW (paper, FedAvg)": ["fed_fedavg/{t}IPW-Hajek_pooled"],
     "raw": ["raw (unadjusted)"],
 }
-BAL_COLS = ["max_smd_pooled", "max_smd_treated", "share_smd_gt_0_1", "max_ks", "max_smd_site"]
+BAL_COLS = ["max_smd_pooled", "max_smd_treated", "max_smd_matched", "share_smd_gt_0_1", "max_ks",
+            "max_smd_site"]
 
 
 def _load(name):
