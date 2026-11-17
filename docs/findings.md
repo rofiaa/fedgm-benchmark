@@ -1054,6 +1054,42 @@ loader's draw reproduced and checked); attacker knows the population and the tar
   found for non-Gaussian features at large D/n. Newton's earlier iterates are not attacked, so
   the propensity rows are lower bounds.
 
+### N20. Long-tailed covariates: Fed-GenMatch vs propensity weighting and FedDSM (2026-11-17)
+
+Design fixed before the run: `docs/longtail_design.md` (one pre-run change: `gauss_observed`
+dropped, identical to `gauss_latent`). DGP `src/dgps/longtail.py`, config
+`experiments/configs/longtail.py`, summary `experiments/checks/longtail_summary.py` →
+`results/longtail/paired.csv`. Single-arm ATT (truth ≈ 1.24), n = 3,000, 8% treated, p = 10;
+covariates Gaussian, t₃ (kurtosis ≈ 59) or log-normal (≈ 133); selection on the latent normal
+scale (logistic PS in X misspecified) or on the observed X (correct); outcome nonlinear in
+the latent scale. 100 datasets per scenario. z > 2: Fed-GenMatch more accurate.
+
+| RMSE (median abs. error) | FedGM (Bret) | pooled IPW | pooled AIPW | FedDSM | FedDSM no BA | DSM-RF (central) |
+|---|---|---|---|---|---|---|
+| gauss, latent | 0.265 (0.237) | 0.131 (0.076), z −8.4 | 0.114 | 0.088 | 0.106 (0.071) | 0.100 |
+| t₃, latent | 0.253 (0.224) | 3.03 (0.171), z 1.5 | 3.09 | 0.181 | 0.134 (0.091) | 0.092 |
+| t₃, observed | 0.286 (0.245) | 0.202 (0.124), z −2.9 | 0.104 | 0.408 | 0.129 (0.095) | 0.119 |
+| log-normal, latent | 0.456 (0.443) | 1.85 (0.208), **z 2.7** | 2.30 | 0.183 | 0.156 (0.120) | 0.089 |
+| log-normal, observed | 0.626 (0.594) | 0.424 (0.273), z −4.5 | 0.408 | 0.501 | 0.309 (0.274) | 0.174 |
+
+- **Bret's claim under the rule: supported in 1 of 5 scenarios** (log-normal, latent
+  selection: z 2.7). It is a statement about blow-ups: with heavy tails and a misspecified
+  PS, pooled IPW's error exceeds 1 in 21/100 (log-normal) and 13/100 (t₃) datasets. Its
+  typical error stays below Fed-GenMatch's in every scenario (median 0.08–0.27 vs 0.22–0.59),
+  and with a correct PS (observed selection) IPW is more accurate outright (z −2.9, −4.5).
+- **Fed-GenMatch never blows up but is biased everywhere** (bias 0.22–0.61 on an ATT of
+  ≈ 1.24): 1:1 matching without bias adjustment on 10 continuous covariates and a nonlinear
+  outcome. Its search helps a lot over W = I (FedMaha RMSE 0.75–1.18), and it reaches good
+  balance (max |SMD| 0.04–0.16), but balance does not remove the matching bias.
+- **FedDSM without bias adjustment beats Fed-GenMatch in every long-tailed scenario**
+  (z ≤ −9) and never errs by more than 1. With its quadratic bias adjustment, FedDSM blows up
+  in 5–6 datasets with observed selection (t₃ RMSE 0.408, worse than Fed-GenMatch, z 2.5),
+  the same extrapolation failure as on the ACIC ATE (N10, N13); FedAIPW-quad (the same model
+  in AIPW) blows up badly with latent selection (RMSE 9.7 and 35). Heavy tails are a real
+  problem for polynomial outcome models.
+- Centralized forest double-score matching (DSM-RF) is best or near-best everywhere.
+- Accuracy only, no SEs. One DGP family; p = 10 continuous covariates.
+
 ---
 
 ## Compatibility notes (no effect on results)

@@ -38,8 +38,12 @@ are open because the draft is silent or inconsistent:
    controls ever matched exactly, because the coordinator knows the matched sets. His DP at
    ε up to 1,000 per entry keeps essentially no matches. Does he want these in the paper's
    privacy section?
-8. **Paper claim.** The abstract compares methods by SMD on long-tailed data. Our results show
-   balance and accuracy disagree; we suggest RMSE against a known effect (we can run it).
+8. **Paper claim.** The abstract compares methods by SMD on long-tailed data. We ran it
+   with a known effect (findings N20): Fed-GenMatch beats pooled IPW only where IPW blows up
+   (heavy tails plus a misspecified PS; 1 of 5 scenarios under our rule); its typical error
+   is larger everywhere (bias from 1:1 matching without adjustment), and FedDSM without bias
+   adjustment beats it in every long-tailed scenario. Which comparison does he want in the
+   paper?
 9. **Notation.** The recovery formula's left side should be the raw control x, not x̃; two
    equation references in Algorithm 1 are broken.
 10. **His open questions** (end of the Discussion section): why Σ_t: the choice does not change
