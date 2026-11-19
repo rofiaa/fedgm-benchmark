@@ -71,6 +71,7 @@ def population(data_dir=DATA_DIR):
     x["country"] = raw.COUNTRY.to_numpy()
     x["H"] = raw.COUNTRY.map({c: k for k, c in enumerate(keep)}).to_numpy()
     x["Y0"] = (raw.FDEAD == "Y").astype(int).to_numpy()
+    x["W_asp"] = (raw.RXASP == "Y").astype(int).to_numpy()  # real randomised arm (load_rct only)
     return x
 
 
@@ -185,3 +186,79 @@ def with_site_dummies(df):
         out[f"X{d + k}"] = (df.H == k).astype(float)
     out.attrs = dict(df.attrs)
     return out
+
+
+# --- Real-treatment check (docs/ist_design.md, "Real-treatment check"): the randomised
+# aspirin arm and real 6-month death, confounded by randomised-trial subsampling
+# (OSRCT; Gentzel, Garant & Jensen, ICML 2021). No simulated outcome; the truth is the
+# trial's own (noisy) estimate on the 14,231 patients.
+RCT_GAMMA = 1.2      # strength of the selection, on the same index s(x) as the scenarios
+RCT_SHARE = 0.40     # mean selection probability = treated share after selection
+RCT_POOL = 6000      # patients drawn per replication; about half are kept (~3,000)
+_RCT_ID = 100        # seed stream, distinct from the simulated scenarios
+
+
+@lru_cache(maxsize=2)
+def _rct_model(data_dir=DATA_DIR):
+    m = _model(data_dir)
+    pop = population(data_dir)
+    z = (pop[COVARIATES] - m["mean"]) / m["sd"]
+    s_raw = sum(b * z[c] for c, b in _PS_COEF.items()) + _PS_AGE2 * (z["AGE"] ** 2 - 1)
+    s = s_raw.to_numpy() / m["s_sd"]
+    c = _solve_intercept(RCT_GAMMA * s, RCT_SHARE)
+    return c, 1 / (1 + np.exp(-(c + RCT_GAMMA * s)))
+
+
+def rct_selection_prob(data_dir=DATA_DIR):
+    """p(x) for every population patient: P(kept | aspirin arm) = p, P(kept | control) =
+    1 - p. With 1:1 randomisation, kept patients have propensity p(x) and the same
+    covariate distribution as the population (P(kept | x) = 1/2)."""
+    return _rct_model(data_dir)[1]
+
+
+@lru_cache(maxsize=2)
+def rct_reference(data_dir=DATA_DIR):
+    """The trial's own estimates on the 14,231 patients (randomised arms, real death):
+    ATE = difference in means; ATT of the selected sample = the same with weights p(x)
+    (treated after selection have covariate density proportional to p(x)). Each with its
+    sampling SE (unequal-variance; weighted means by the linearised variance)."""
+    pop = population(data_dir)
+    y, w, p = pop.Y0.to_numpy(float), pop.W_asp.to_numpy() == 1, rct_selection_prob(data_dir)
+
+    def wmean(v, a):
+        mu = (a * v).sum() / a.sum()
+        return mu, ((a * (v - mu)) ** 2).sum() / a.sum() ** 2
+
+    out = {}
+    for name, a in (("ATE", np.ones_like(y)), ("ATT", p)):
+        m1, v1 = wmean(y[w], a[w])
+        m0, v0 = wmean(y[~w], a[~w])
+        out[name] = (m1 - m0, float(np.sqrt(v1 + v0)))
+    return out
+
+
+def load_rct(rep, target="ATE", data_dir=DATA_DIR):
+    """Replication `rep` of the real-treatment check: X1..X31, H (country), W (real
+    aspirin arm), Y (real 6-month death). Draw RCT_POOL patients without replacement,
+    then keep each one iff a Bernoulli(p(x)) draw equals its randomised arm."""
+    if target not in ("ATE", "ATT"):
+        raise ValueError("target must be 'ATE' or 'ATT'")
+    pop = population(data_dir)
+    p_all = rct_selection_prob(data_dir)
+    rng = np.random.default_rng(np.random.SeedSequence([int(rep), _RCT_ID, 1995]))
+    idx = np.sort(rng.choice(len(pop), size=RCT_POOL, replace=False))
+    w = pop.W_asp.to_numpy()[idx]
+    keep = idx[(rng.random(RCT_POOL) < p_all[idx]).astype(int) == w]
+    sub = pop.iloc[keep].reset_index(drop=True)
+    df = pd.DataFrame(sub[COVARIATES].to_numpy(float),
+                      columns=[f"X{i}" for i in range(1, len(COVARIATES) + 1)])
+    df["H"] = sub.H.to_numpy()
+    df["W"] = sub.W_asp.to_numpy()
+    df["Y"] = sub.Y0.to_numpy(float)
+    ref = rct_reference(data_dir)
+    df.attrs["ate_true"], df.attrs["att_true"] = ref["ATE"][0], ref["ATT"][0]
+    df.attrs["ate_true_se"], df.attrs["att_true_se"] = ref["ATE"][1], ref["ATT"][1]
+    df.attrs["tau_true"] = df.attrs[f"{target.lower()}_true"]
+    df.attrs["scenario"] = "rct_osrct"
+    df.attrs["design"] = "observational"
+    return df

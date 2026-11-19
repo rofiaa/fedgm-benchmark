@@ -68,3 +68,53 @@ exact, and the outcome-covariate relation is real (no model of ours generates it
 100 reps per scenario (GenMatch: 30, Narval). Primary: RMSE and bias vs the exact
 truth, paired by rep. The question for the supervisors: does centralized GenMatch beat
 FedDSM on IST (any scenario, paired RMSE difference > 2 SE)?
+
+## Measured overlap (post hoc, 2026-11-17; the scenarios above are unchanged)
+
+The scenario names above were assigned from gamma / delta_h, not measured.
+`experiments/checks/overlap_metrics.py` → `results/checks/overlap_metrics.csv` measures them
+from the true PS, overall and within the worst site, next to Khellaf et al.'s DGPs A/B:
+
+| Scenario | Overlap coef. | Control ESS (ATT) | Worst site coef. / ESS |
+|---|---|---|---|
+| obs_good | 0.79 | 65% | 0.77 / 56% |
+| obs_poor | 0.52 | 0.8% | 0.49 / 0.4% |
+| obs_site | 0.53 | 10% | 0.57 / 7% |
+| single_arm | 0.58 | 6% | one arm per site |
+| Khellaf A / B, poor local | 0.58 / 0.61 | 36% / 45% | 0.17 / 0.23 (site 2) |
+| Khellaf A / B, good local | 0.76 / 0.80 | 63% / 70% | 0.67 / 0.75 |
+
+- Khellaf et al.'s levels are **local** (site 2's treatment model); overall overlap stays
+  moderate. Our obs_poor is **global** and far more extreme on the weights (ESS < 1%).
+- obs_site and single_arm are also poor overlap globally, so neither isolates its own
+  mechanism (site confounding; one arm per site) from poor overlap.
+- Proposed grades (post hoc, to agree with the supervisors), the same rule overall and for the
+  worst site: good if coef. ≥ 0.65 and ESS ≥ 45%; poor if coef. < 0.55 or ESS < 20%; none if a
+  site has one arm; otherwise moderate.
+
+## Real-treatment check (`rct_osrct`; fixed 2026-11-18, before any run)
+
+Why: the scenarios above simulate treatment and Y(1), so they test estimation on real
+covariates and real baseline risk, not on a real treatment. This check keeps the
+**randomised aspirin arm (`RXASP`) and the real 6-month death for both arms**.
+
+- Confounding by randomised-trial subsampling (OSRCT; Gentzel, Garant & Jensen, ICML
+  2021): per replication draw 6,000 of the 14,231 without replacement; keep a patient iff
+  a Bernoulli(p(x)) draw equals their arm. With 1:1 randomisation (7,105 vs 7,126) the
+  kept patients have propensity p(x) and the population's covariate distribution
+  (P(kept | x) = 1/2); about 3,000 kept, 40% treated.
+- p(x) = expit(c + 1.2 s(x)): the scenarios' index s(x) (age^2 term included) with
+  gamma = 1.2, no country shift; c gives mean 0.40. Heparin (randomised independently)
+  stays in the outcome as noise.
+- Truth: the trial's own estimates on the 14,231 (`ist.rct_reference()`): ATE = difference
+  in means, **-1.35 pp (SE 0.71)**; ATT = the same with weights p(x), **-1.74 pp (SE 0.62)**.
+  The same truth for every replication, so its error is shared by all methods.
+  (The -0.9 pp above is the whole-trial figure; our 9-country population gives -1.35.)
+- Naive difference in means after selection: about -14 pp (20-rep check), so the
+  selection induces strong confounding.
+- Configs `experiments/configs/ist_rct.py` (ATE) and `ist_rct_att.py` (ATT, plus Bret's
+  Fed-GenMatch); the methods of ist.py; GenMatch on Narval. 100 replications.
+- Reading rule: **no ranking.** Per method, mean estimate over the replications minus the
+  reference, z = that difference / sqrt(SE_ref^2 + MCSE^2); |z| > 2 flags a method as
+  biased on real treatment and outcome. Spread (SD over replications) is reported but,
+  like RMSE against a noisy truth, not used to rank.
