@@ -1096,6 +1096,38 @@ the latent scale. 100 datasets per scenario. z > 2: Fed-GenMatch more accurate.
 
 ---
 
+### N21. IST real-treatment check (rct_osrct): FedDSM agrees with the trial; ATT-AIPW does not (2026-11-19)
+
+Design and reading rule fixed before the run (docs/ist_design.md, "Real-treatment check"):
+real aspirin arm and real 6-month death, confounded by OSRCT subsampling; reference = the
+trial's own estimate on the 14,231 patients (ATE -1.35 pp, SE 0.71; ATT -1.74 pp, SE 0.62).
+Per method: mean over 100 replications minus the reference, z = diff / sqrt(SE_ref^2 +
+MCSE^2); |z| > 2 flags bias. No ranking. Results: results/ist_rct, results/ist_rct_att.
+
+| Method | ATE mean (z) | ATT mean (z) |
+|---|---|---|
+| FedDSM, ps = x | -1.29 (0.08) | -1.66 (0.13) |
+| FedDSM, ps = site | -1.32 (0.03) | -1.56 (0.28) |
+| FedDSM-noBA, ps = x | -2.54 (-1.63) | -2.01 (-0.42) |
+| FedAIPW-quad, ps = x | -0.90 (0.62) | -1.87 (-0.20) |
+| Pooled PS IPW (Hajek) | -1.33 (0.03) | -2.93 (-1.87) |
+| Pooled PS AIPW | -0.09 (1.73) | -0.01 (**2.73**) |
+| Fed-AIPW, FedAvg (Khellaf) | -0.24 (1.51) | -0.13 (**2.54**) |
+| Fed-AIPW, NN (Khellaf) | -0.24 (1.52) | -0.20 (**2.42**) |
+| Meta-SW AIPW | -0.93 (0.57) | -0.13 (**2.51**) |
+| Forest AIPW (central) | -2.33 (-1.34) | -2.29 (-0.87) |
+| Forest DSM (central) | -1.78 (-0.59) | -1.74 (-0.01) |
+
+- No method is flagged on the ATE. On the ATT, all four AIPW estimators with linear outcome
+  models are flagged (about +1.6 pp, toward zero); FedDSM and the quadratic-score AIPW are
+  within 0.2 pp. Why linear ATT-AIPW fails here is not established (binary outcome,
+  linear model: a candidate, untested).
+- The reference has SE 0.62-0.71 pp and is shared by every method: agreement is "not
+  distinguishable from the trial", not "unbiased".
+- SD over replications 1.2-2.2 pp; FedDSM 1.5 (ATT) and 1.9 (ATE). No SE/CI for FedDSM yet,
+  so coverage is not reported.
+- Fed-GenMatch's rows (config fedgm_treated_raw, ATT) were not run (stopped 2026-11-19).
+
 ## Compatibility notes (no effect on results)
 
 - `MW_estimation_pooled` passes `multi_class="multinomial"`, removed in scikit-learn 1.8

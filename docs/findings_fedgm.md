@@ -16,6 +16,10 @@ the shared datasets and baselines go in `docs/findings.md` (N21 onwards); FedDSM
 - N18: reconstruction from Fed-GenMatch's messages (privacy E2)
 - N20: long-tailed covariates, Fed-GenMatch vs propensity weighting and FedDSM
 
+## Design notes
+- `docs/fedgm_protocol_options.md` (2026-11-19): protocol options for the federated
+  derivation (local matching, secure argmin, secure aggregation, per-patient DP).
+
 ## Open runs
 Fed-GenMatch on the multi-site benchmarks, ATT (`experiments/configs/fedgm_*_att.py`),
 stopped 2026-11-19 and resumable: IHDP 100/100; IST observational 32/90; Khellaf DGP A
