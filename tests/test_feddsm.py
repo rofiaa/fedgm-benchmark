@@ -228,3 +228,35 @@ def test_unit_weights_are_the_match(target):
     from src.estimators.balance import smd
     assert float(smd(df[["X1", "X2", "X3"]], W, w).abs().max()) == pytest.approx(
         r["FedDSM"]["max_smd"])
+
+
+@pytest.mark.parametrize("target", ["ATE", "ATT"])
+def test_if_terms_reproduce_the_estimate(target):
+    """τ̂ = Σ c / Σ u exactly (so the IF SE is built on the estimator actually used), and for
+    the ATE with bias adjustment c_i is Lin, Ding & Han's m̂₁ − m̂₀ + (2W−1)(1 + K_i/M) ε̂_i."""
+    df, _, _ = _sites_data(n=900, seed=4)
+    rng = np.random.default_rng(0)
+    X, W, Y, H = df[["X1", "X2", "X3"]].to_numpy(), df.W.to_numpy(), df.Y.to_numpy(), df.H.to_numpy()
+    lp = X[:, 0] - 0.5 * X[:, 1]
+    mu = {0: X.sum(1) + rng.normal(0, .1, len(W)), 1: X.sum(1) + 1 + X[:, 0]}
+    taus, _, terms = feddsm._match(lp, mu, W, Y, H, target, 4, return_terms=True)
+    for key in ("none", "quad"):
+        c, u = terms[key]
+        assert np.isclose(c.sum() / u.sum(), taus[key], rtol=1e-10)
+        assert np.isfinite(feddsm._if_se(c, u, taus[key]))
+    if target == "ATE":
+        c, u = terms["quad"]
+        assert (u == 1).all()
+        eps = Y - np.where(W == 1, mu[1], mu[0])
+        # K_i = total pair weight as a donor; c - (m1 - m0) - σ ε = σ K ε
+        resid = c - (mu[1] - mu[0]) - np.where(W == 1, 1, -1) * eps
+        K = resid / (np.where(W == 1, 1, -1) * eps)  # implied donor weight
+        assert np.all(K > -1e-8) and (K > 1e-8).any()
+
+
+@pytest.mark.parametrize("target", ["ATE", "ATT"])
+def test_feddsm_returns_an_if_se(target):
+    df, ate, att = _sites_data(n=2000, seed=5)
+    r = feddsm.estimate_multi(df, ["FedDSM"], target=target, seed=1)["FedDSM"]
+    assert 0.02 < r["se"] < 0.5 and r["se_method"].startswith("IF plug-in")
+    assert abs(r["tau"] - (ate if target == "ATE" else att)) < 4 * r["se"]

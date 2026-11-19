@@ -118,14 +118,22 @@ def distances(Tt, Tc, w):
     return (Tt ** 2 * w).sum(1)[:, None] - 2 * (Tt * w) @ Tc.T + (Tc ** 2 * w).sum(1)[None]
 
 
-def assign(D, m):
-    """Optimal 1:m matching without replacement: (n_t, m) control indices."""
+def assign(D, m, reuse=1):
+    """Optimal 1:m matching: (n_t, m) control indices.
+
+    reuse=1: without replacement (the draft); reuse=c > 1: each control used at most c
+    times (optimal assignment on c copies of each control); reuse=None: with replacement,
+    each treated unit takes its m nearest controls (what each site can do locally,
+    docs/fedgm_protocol_options.md O1)."""
     nt, nc = D.shape
-    if m * nt > nc:
-        raise ValueError(f"1:{m} matching needs {m * nt} controls, have {nc}")
-    rows, cols = linear_sum_assignment(np.repeat(D, m, axis=0))
+    if reuse is None:
+        return np.argsort(D, axis=1, kind="stable")[:, :m]
+    if m * nt > reuse * nc:
+        raise ValueError(f"1:{m} matching with reuse {reuse} needs {m * nt} control slots, "
+                         f"have {reuse * nc}")
+    rows, cols = linear_sum_assignment(np.tile(np.repeat(D, m, axis=0), (1, reuse)))
     out = np.empty(m * nt, dtype=int)
-    out[rows] = cols
+    out[rows] = cols % nc
     return out.reshape(nt, m)
 
 
@@ -209,13 +217,14 @@ def estimate(df, estimand="FedGM", **cfg):
 
 
 def estimate_multi(df, estimands=ESTIMANDS, sigma="treated_raw", m=1, seed=None,
-                   ga_params=None, target="ATT"):
+                   ga_params=None, target="ATT", reuse=1):
     """{estimand: result} for the ATT; one search serves "FedGM", "FedMaha" needs none.
 
     The default sigma is the draft's (S_t); docs/fedgm_ablation.md runs all four arms.
 
     df: X1..Xd, W, Y (H is ignored: the protocol's result does not depend on how the
-    controls are split over sites). Extras: max_smd_bret (the objective), fedgm_w
+    controls are split over sites). reuse: see assign (1 = the draft; matched controls
+    enter the moments, the estimate and unit_weights with their multiplicity). Extras: max_smd_bret (the objective), fedgm_w
     ({covariate: w}), sigma, m, sigma_rank, shrinkage, generations, n_evals,
     unit_weights."""
     t0 = time.perf_counter()
@@ -231,7 +240,7 @@ def estimate_multi(df, estimands=ESTIMANDS, sigma="treated_raw", m=1, seed=None,
     p = len(cols)
 
     def run(w):
-        idx = assign(distances(Tt, Tc, w), m)
+        idx = assign(distances(Tt, Tc, w), m, reuse)
         return idx, bret_max_smd(Xt, Xc[idx.ravel()])
 
     fits = {}
@@ -251,14 +260,15 @@ def estimate_multi(df, estimands=ESTIMANDS, sigma="treated_raw", m=1, seed=None,
         uw = np.zeros(len(df))
         ctrl_pos = np.flatnonzero(W == 0)
         uw[W == 1] = 1.0
-        uw[ctrl_pos[idx.ravel()]] = 1.0
+        np.add.at(uw, ctrl_pos[idx.ravel()], 1.0)
         out[est] = {
             "tau": float(Yt.mean() - Yc[idx.ravel()].mean()),
             "se": float("nan"), "se_method": "none",
             "max_smd": max_abs_smd(df[cols], W, uw),
             "runtime": shared,
             "max_smd_bret": obj, "fedgm_w": dict(zip(cols, map(float, w))),
-            "sigma": sigma, "m": m, "generations": gens, "n_evals": n_evals,
+            "sigma": sigma, "m": m, "reuse": reuse, "n_distinct_controls": int(len(np.unique(idx))),
+            "generations": gens, "n_evals": n_evals,
             "unit_weights": pd.Series(uw, index=df.index, name="w_match"), **info,
         }
     return out

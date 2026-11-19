@@ -50,8 +50,10 @@ plus threshold indicators 1{x > edge} at the pooled deciles of each continuous c
 "FedDSM-clip" (not in ESTIMANDS): FedDSM with each m̂_w clipped to the arm's observed
 outcome range before matching and bias adjustment.
 
-No standard error yet (se = NaN): matching on estimated scores needs an adjusted
-variance; inference is future work.
+Standard error (FedDSM, FedDSM-noBA; 2026-11-19): plug-in influence-function SE treating
+the matches and both scores as fixed (_if_se; docs/feddsm_inference.md, candidate A). Its
+coverage is being measured; it ignores score estimation, so it may undercover. For
+FedDSM-noBA it is a heuristic (no bias term). Other estimands: se = NaN.
 """
 
 import time
@@ -66,6 +68,7 @@ from src.r_env import ensure_r_home
 ESTIMANDS = ("FedDSM", "FedDSM-noBA", "FedAIPW-quad")
 PS_MODELS = ("x", "site", "khellaf")
 _SE_METHOD = "none (FedDSM inference not implemented yet)"
+_SE_METHOD_IF = "IF plug-in, scores and matches fixed (feddsm_inference.md A)"
 _CLIP = 1e-8
 SCORE_LAMBDAS = np.logspace(-4, 2, 13)
 EXTRA_ESTIMANDS = ("FedDSM-clip",)
@@ -192,14 +195,15 @@ def estimate_multi(df, estimands=ESTIMANDS, target="ATE", ps="x", M=4, folds=5,
                                       max_smd=float(bal_c.max()),
                                       **_balance_extras(bal_c, Xa.shape[1], ps), **extras)
     if any(e_ in ("FedDSM", "FedDSM-noBA") for e_ in estimands):
-        taus, unit_w = _match(lp, mu, Wa, Ya, Ha, target, M)
+        taus, unit_w, terms = _match(lp, mu, Wa, Ya, Ha, target, M, return_terms=True)
         bal = smd(pd.DataFrame(conf), Wa, unit_w).abs()
         w_full = np.zeros(len(W))
         w_full[active] = unit_w
         for name, key in (("FedDSM", "quad"), ("FedDSM-noBA", "none")):
             if name in estimands:
-                results[name] = dict(tau=float(taus[key]), se=float("nan"),
-                                     se_method=_SE_METHOD, max_smd=float(bal.max()),
+                results[name] = dict(tau=float(taus[key]),
+                                     se=_if_se(*terms[key], taus[key]),
+                                     se_method=_SE_METHOD_IF, max_smd=float(bal.max()),
                                      unit_weights=pd.Series(w_full, index=df.index,
                                                             name="w_match"),
                                      **_balance_extras(bal, Xa.shape[1], ps), **extras)
@@ -383,8 +387,9 @@ def _basis(X, quad, D=None, interactions=True):
     return np.column_stack(cols)
 
 
-def _match(lp, mu, W, Y, H, target, M):
-    """Mahalanobis matching on the scores; returns ({"none", "quad"}: τ̂, unit weights).
+def _match(lp, mu, W, Y, H, target, M, return_terms=False):
+    """Mahalanobis matching on the scores; returns ({"none", "quad"}: τ̂, unit weights)
+    and, with return_terms, ({"none", "quad"}: (c, u)) for _if_se: τ̂ = Σ c / Σ u.
 
     τ̂ is computed in its outcome-local form (_local_tau): each site needs only the
     match weights of its own patients and sends two sums, so no outcome leaves a site.
@@ -392,7 +397,7 @@ def _match(lp, mu, W, Y, H, target, M):
     V = np.column_stack([lp, mu[0]] + ([mu[1]] if target == "ATE" else []))
     n, n1 = len(W), int(W.sum())
     unit_w = np.zeros(n)
-    parts = {}
+    parts, terms = {}, {"none": [0.0, 0.0], "quad": [0.0, 0.0]}
     for est in (("ATT",) if target == "ATT" else ("ATT", "ATC")):
         ti, ci, pw = _match_pairs(V, W, Y, est, M)
         np.add.at(unit_w, ti, pw)
@@ -400,10 +405,21 @@ def _match(lp, mu, W, Y, H, target, M):
         m_ = mu[0] if est == "ATT" else mu[1]
         parts[est] = {"none": _local_tau(ti, ci, pw, W, Y, H, None, est),
                       "quad": _local_tau(ti, ci, pw, W, Y, H, m_, est)}
+        for key, m_k in (("none", None), ("quad", m_)):
+            c, u = _unit_terms(ti, ci, pw, W, Y, m_k, est)
+            terms[key][0] = terms[key][0] + c
+            terms[key][1] = terms[key][1] + u
     if target == "ATT":
-        return parts["ATT"], unit_w
-    return {k: (n1 * parts["ATT"][k] + (n - n1) * parts["ATC"][k]) / n
-            for k in ("none", "quad")}, unit_w
+        taus = parts["ATT"]
+    else:
+        taus = {k: (n1 * parts["ATT"][k] + (n - n1) * parts["ATC"][k]) / n
+                for k in ("none", "quad")}
+        # ATE: τ̂ = (1/n) Σ_i c_i with c summed over the ATT and ATC matches (each part's
+        # target weights sum to n1 and n0), so every unit counts once in the denominator
+        terms = {k: (c, np.ones(n)) for k, (c, _) in terms.items()}
+    if return_terms:
+        return taus, unit_w, {k: tuple(v) for k, v in terms.items()}
+    return taus, unit_w
 
 
 def _match_pairs(V, W, Y, est, M):
@@ -445,6 +461,25 @@ def _local_tau(ti, ci, pw, W, Y, H, m, est):
     S = np.bincount(H, weights=contrib)
     N = np.bincount(H, weights=u)
     return float(S.sum() / N.sum())
+
+
+def _unit_terms(ti, ci, pw, W, Y, m, est):
+    """Per-unit pieces of _local_tau: c_i = σ_i (u_i + K_i)(Y_i − m(X_i)) and u_i, so that
+    the part's τ̂ = Σ c / Σ u."""
+    u, K = match_weights(ti, ci, pw, len(W), est)
+    r = Y if m is None else Y - m
+    return np.where(W == 1, 1.0, -1.0) * (u + K) * r, u
+
+
+def _if_se(c, u, tau):
+    """Plug-in influence-function SE of τ̂ = Σ c / Σ u: φ_i = n (c_i − u_i τ̂) / Σ u,
+    SE = sqrt(Σ φ²) / n. With bias adjustment and the ATE this is Lin, Ding & Han (2023,
+    eq. 3.3)'s φ = m̂₁ − m̂₀ + (2W − 1)(1 + K_i/M) ε̂ − τ̂; for the ATT, its analogue.
+    Treats the matches and both scores as fixed (docs/feddsm_inference.md, candidate A).
+    Federated: each site sends Σ φ² over its own units (τ̂ and Σ u are broadcast)."""
+    n = len(c)
+    phi = n * (c - u * tau) / u.sum()
+    return float(np.sqrt(np.sum(phi**2)) / n)
 
 
 def _pair_tau(ti, ci, pw, Y, m):

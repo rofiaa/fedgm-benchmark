@@ -170,3 +170,30 @@ def test_estimate_is_treated_mean_minus_matched_control_mean():
     t, c = (df.W == 1).to_numpy(), (df.W == 0).to_numpy() & (w > 0)
     assert out["sigma"] == "treated_raw"
     assert out["tau"] == pytest.approx(df.Y[t].mean() - df.Y[c].mean())
+
+
+def test_assign_with_replacement_and_reuse_cap():
+    import itertools
+    rng = np.random.default_rng(7)
+    D = rng.random((4, 3))
+    np.testing.assert_array_equal(fedgm.assign(D, 1, reuse=None)[:, 0], D.argmin(1))
+    np.testing.assert_array_equal(fedgm.assign(D, 2, reuse=None), np.argsort(D, 1)[:, :2])
+    idx = fedgm.assign(D, 1, reuse=2)[:, 0]
+    assert np.bincount(idx, minlength=3).max() <= 2
+    best = min(sum(D[i, j] for i, j in enumerate(js))
+               for js in itertools.product(range(3), repeat=4)
+               if max(np.bincount(js, minlength=3)) <= 2)
+    assert np.isclose(D[np.arange(4), idx].sum(), best)
+    with pytest.raises(ValueError):
+        fedgm.assign(D, 1, reuse=1)  # 4 treated, 3 controls
+
+
+def test_reuse_counts_multiplicity():
+    rng = np.random.default_rng(3)
+    n = 120
+    X = rng.normal(size=(n, 2))
+    W = (rng.random(n) < 0.3).astype(int)
+    df = pd.DataFrame(X, columns=["X1", "X2"]).assign(W=W, Y=X[:, 0] + W)
+    r = fedgm.estimate_multi(df, ["FedMaha"], reuse=None)["FedMaha"]
+    uw = r["unit_weights"]
+    assert uw[W == 0].sum() == W.sum() and r["n_distinct_controls"] == (uw[W == 0] > 0).sum()
