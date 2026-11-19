@@ -1,0 +1,209 @@
+estimand,knob,level,method,settings,mean_rmse,beats_feddsm
+ATE,overlap,full,FedDSM,32,0.24837092079941508,0
+ATE,overlap,full,Fed-AIPW FedAvg,32,0.5637962946194692,0
+ATE,overlap,full,Fed-AIPW NN,32,0.5565810390390211,0
+ATE,overlap,full,Meta-SW AIPW,32,0.5554170359956452,0
+ATE,overlap,full,Pooled IPW,32,0.589070615594129,0
+ATE,overlap,full,Pooled AIPW,32,0.5743188293602097,0
+ATE,overlap,full,Forest DSM,32,0.10004723074919031,32
+ATE,overlap,full,Forest AIPW,32,0.15199329400783662,23
+ATE,overlap,one-term,FedDSM,45,0.44724700394200767,0
+ATE,overlap,one-term,Fed-AIPW FedAvg,45,0.9664237850825941,3
+ATE,overlap,one-term,Fed-AIPW NN,45,1.0470282482173536,3
+ATE,overlap,one-term,Meta-SW AIPW,45,1.2600906014260131,3
+ATE,overlap,one-term,Pooled IPW,45,0.7683905509212025,6
+ATE,overlap,one-term,Pooled AIPW,45,0.9503734015428201,2
+ATE,overlap,one-term,Forest DSM,45,0.25226852284800977,36
+ATE,overlap,one-term,Forest AIPW,45,0.3180188320196696,24
+ATE,treatment model,linear,FedDSM,6,0.47997131514697156,0
+ATE,treatment model,linear,Fed-AIPW FedAvg,6,0.728935098486119,1
+ATE,treatment model,linear,Fed-AIPW NN,6,0.7219436929601684,1
+ATE,treatment model,linear,Meta-SW AIPW,6,0.713137753639668,1
+ATE,treatment model,linear,Pooled IPW,6,0.8036581278960901,1
+ATE,treatment model,linear,Pooled AIPW,6,0.8128073198999579,0
+ATE,treatment model,linear,Forest DSM,6,0.3237469164796644,4
+ATE,treatment model,linear,Forest AIPW,6,0.40651218435965913,3
+ATE,treatment model,polynomial,FedDSM,39,0.26733782771161213,0
+ATE,treatment model,polynomial,Fed-AIPW FedAvg,39,0.9103406936216845,1
+ATE,treatment model,polynomial,Fed-AIPW NN,39,0.9935256506120106,1
+ATE,treatment model,polynomial,Meta-SW AIPW,39,1.2375305786391073,1
+ATE,treatment model,polynomial,Pooled IPW,39,0.7031717848647598,2
+ATE,treatment model,polynomial,Pooled AIPW,39,0.8476931787896234,1
+ATE,treatment model,polynomial,Forest DSM,39,0.18923270486896712,33
+ATE,treatment model,polynomial,Forest AIPW,39,0.25257528302378507,15
+ATE,treatment model,step,FedDSM,32,0.4614994209792788,0
+ATE,treatment model,step,Fed-AIPW FedAvg,32,0.6766766910742921,1
+ATE,treatment model,step,Fed-AIPW NN,32,0.6827406839812552,1
+ATE,treatment model,step,Meta-SW AIPW,32,0.6854657227271261,1
+ATE,treatment model,step,Pooled IPW,32,0.6619433160426267,3
+ATE,treatment model,step,Pooled AIPW,32,0.7252539911487053,1
+ATE,treatment model,step,Forest DSM,32,0.16346993510521327,31
+ATE,treatment model,step,Forest AIPW,32,0.2151601157828229,29
+ATE,response model,exponential,FedDSM,39,0.37302231034142347,0
+ATE,response model,exponential,Fed-AIPW FedAvg,39,0.8462003337528833,2
+ATE,response model,exponential,Fed-AIPW NN,39,0.8048915133851797,2
+ATE,response model,exponential,Meta-SW AIPW,39,0.7602260422125381,2
+ATE,response model,exponential,Pooled IPW,39,0.6621129842053518,3
+ATE,response model,exponential,Pooled AIPW,39,0.8099918293084573,1
+ATE,response model,exponential,Forest DSM,39,0.17519511390722062,36
+ATE,response model,exponential,Forest AIPW,39,0.22307298766940273,24
+ATE,response model,linear,FedDSM,6,0.26134646963094815,0
+ATE,response model,linear,Fed-AIPW FedAvg,6,0.749645958329189,0
+ATE,response model,linear,Fed-AIPW NN,6,0.9156709151390379,0
+ATE,response model,linear,Meta-SW AIPW,6,2.385229924543179,0
+ATE,response model,linear,Pooled IPW,6,0.8607709998710412,0
+ATE,response model,linear,Pooled AIPW,6,0.7524854888290302,0
+ATE,response model,linear,Forest DSM,6,0.2805226076571102,2
+ATE,response model,linear,Forest AIPW,6,0.4167724873790715,0
+ATE,response model,step,FedDSM,32,0.37368861630845074,0
+ATE,response model,step,Fed-AIPW FedAvg,32,0.7509644684438176,1
+ATE,response model,step,Fed-AIPW NN,32,0.8763146845679174,1
+ATE,response model,step,Meta-SW AIPW,32,0.9536633444525988,1
+ATE,response model,step,Pooled IPW,32,0.7012750658509772,3
+ATE,response model,step,Pooled AIPW,32,0.7825128541546753,1
+ATE,response model,step,Forest DSM,32,0.18868280699407075,30
+ATE,response model,step,Forest AIPW,32,0.24919223142983646,23
+ATE,% treated,0.35,FedDSM,40,0.3388749333920715,0
+ATE,% treated,0.35,Fed-AIPW FedAvg,40,0.6141515057196155,1
+ATE,% treated,0.35,Fed-AIPW NN,40,0.6204856558161292,1
+ATE,% treated,0.35,Meta-SW AIPW,40,0.6199868197782392,1
+ATE,% treated,0.35,Pooled IPW,40,0.6460020823753269,4
+ATE,% treated,0.35,Pooled AIPW,40,0.6337825471183502,1
+ATE,% treated,0.35,Forest DSM,40,0.18619076431310735,36
+ATE,% treated,0.35,Forest AIPW,40,0.2529062553315394,26
+ATE,% treated,0.65,FedDSM,37,0.39240506235915595,0
+ATE,% treated,0.65,Fed-AIPW FedAvg,37,0.9990403115609492,2
+ATE,% treated,0.65,Fed-AIPW NN,37,1.0839848158482275,2
+ATE,% treated,0.65,Meta-SW AIPW,37,1.3426472817540986,2
+ATE,% treated,0.65,Pooled IPW,37,0.7456148971744101,2
+ATE,% treated,0.65,Pooled AIPW,37,0.9673973979518814,1
+ATE,% treated,0.65,Forest DSM,37,0.19205309025973608,32
+ATE,% treated,0.65,Forest AIPW,37,0.24482115232092772,21
+ATE,effect heterogeneity,high,FedDSM,43,0.46183432791980583,0
+ATE,effect heterogeneity,high,Fed-AIPW FedAvg,43,0.8234528176696855,3
+ATE,effect heterogeneity,high,Fed-AIPW NN,43,0.9318216394996847,3
+ATE,effect heterogeneity,high,Meta-SW AIPW,43,1.1933566832598206,3
+ATE,effect heterogeneity,high,Pooled IPW,43,0.7903361882624983,5
+ATE,effect heterogeneity,high,Pooled AIPW,43,0.8649244065267214,2
+ATE,effect heterogeneity,high,Forest DSM,43,0.22762880124175253,35
+ATE,effect heterogeneity,high,Forest AIPW,43,0.2909334805731618,27
+ATE,effect heterogeneity,med,FedDSM,32,0.2374399805765166,0
+ATE,effect heterogeneity,med,Fed-AIPW FedAvg,32,0.7825595803471505,0
+ATE,effect heterogeneity,med,Fed-AIPW NN,32,0.7426358185490785,0
+ATE,effect heterogeneity,med,Meta-SW AIPW,32,0.6885067662394557,0
+ATE,effect heterogeneity,med,Pooled IPW,32,0.5673118474355447,1
+ATE,effect heterogeneity,med,Pooled AIPW,32,0.7142917443417824,0
+ATE,effect heterogeneity,med,Forest DSM,32,0.13417956947568221,31
+ATE,effect heterogeneity,med,Forest AIPW,32,0.18662837806348842,19
+ATE,effect heterogeneity,none,FedDSM,2,0.30851458198572157,0
+ATE,effect heterogeneity,none,Fed-AIPW FedAvg,2,0.5400870128172272,0
+ATE,effect heterogeneity,none,Fed-AIPW NN,2,0.5470938634863146,0
+ATE,effect heterogeneity,none,Meta-SW AIPW,2,0.565434158098175,0
+ATE,effect heterogeneity,none,Pooled IPW,2,0.6446996386206921,0
+ATE,effect heterogeneity,none,Pooled AIPW,2,0.5479601546837809,0
+ATE,effect heterogeneity,none,Forest DSM,2,0.2359051177586693,2
+ATE,effect heterogeneity,none,Forest AIPW,2,0.3461925432291564,1
+ATT,overlap,full,FedDSM,32,0.3369142315041553,0
+ATT,overlap,full,Fed-AIPW FedAvg,32,0.6181899982638632,0
+ATT,overlap,full,Fed-AIPW NN,32,0.6204740307548211,0
+ATT,overlap,full,Meta-SW AIPW,32,0.6199561187048787,0
+ATT,overlap,full,Pooled IPW,32,0.6653560464703633,0
+ATT,overlap,full,Pooled AIPW,32,0.6286869693002131,0
+ATT,overlap,full,Forest DSM,32,0.1399795796790006,30
+ATT,overlap,full,Forest AIPW,32,0.17858778334071898,27
+ATT,overlap,one-term,FedDSM,45,0.2971812919551884,0
+ATT,overlap,one-term,Fed-AIPW FedAvg,45,0.7301321518872353,0
+ATT,overlap,one-term,Fed-AIPW NN,45,0.7623420622648415,0
+ATT,overlap,one-term,Meta-SW AIPW,45,0.7113111847715649,0
+ATT,overlap,one-term,Pooled IPW,45,0.9021828710715967,0
+ATT,overlap,one-term,Pooled AIPW,45,0.7860511068605812,0
+ATT,overlap,one-term,Forest DSM,45,0.1325580396627611,43
+ATT,overlap,one-term,Forest AIPW,45,0.16299769137321743,42
+ATT,treatment model,linear,FedDSM,6,0.19582766667855156,0
+ATT,treatment model,linear,Fed-AIPW FedAvg,6,0.6242579332608954,0
+ATT,treatment model,linear,Fed-AIPW NN,6,0.6353444764826097,0
+ATT,treatment model,linear,Meta-SW AIPW,6,0.6028703460490059,0
+ATT,treatment model,linear,Pooled IPW,6,0.9115577652672017,0
+ATT,treatment model,linear,Pooled AIPW,6,0.7176458030299454,0
+ATT,treatment model,linear,Forest DSM,6,0.10881965470700715,5
+ATT,treatment model,linear,Forest AIPW,6,0.17186970451728303,4
+ATT,treatment model,polynomial,FedDSM,39,0.2523008649367313,0
+ATT,treatment model,polynomial,Fed-AIPW FedAvg,39,0.6606269513781553,0
+ATT,treatment model,polynomial,Fed-AIPW NN,39,0.686405808071033,0
+ATT,treatment model,polynomial,Meta-SW AIPW,39,0.6591067854940066,0
+ATT,treatment model,polynomial,Pooled IPW,39,0.7506074224955086,0
+ATT,treatment model,polynomial,Pooled AIPW,39,0.6718376465279412,0
+ATT,treatment model,polynomial,Forest DSM,39,0.1545951001990413,36
+ATT,treatment model,polynomial,Forest AIPW,39,0.1891255835099268,33
+ATT,treatment model,step,FedDSM,32,0.41061605667226925,0
+ATT,treatment model,step,Fed-AIPW FedAvg,32,0.7227508773767435,0
+ATT,treatment model,step,Fed-AIPW NN,32,0.7368333878876936,0
+ATT,treatment model,step,Meta-SW AIPW,32,0.7039128875848827,0
+ATT,treatment model,step,Pooled IPW,32,0.848330831760795,0
+ATT,treatment model,step,Pooled AIPW,32,0.7807106185488624,0
+ATT,treatment model,step,Forest DSM,32,0.11757285932961298,32
+ATT,treatment model,step,Forest AIPW,32,0.14508091233459214,32
+ATT,response model,exponential,FedDSM,39,0.2957553710194721,0
+ATT,response model,exponential,Fed-AIPW FedAvg,39,0.6461996418514443,0
+ATT,response model,exponential,Fed-AIPW NN,39,0.653421436858353,0
+ATT,response model,exponential,Meta-SW AIPW,39,0.6318371356757397,0
+ATT,response model,exponential,Pooled IPW,39,0.8097845718967108,0
+ATT,response model,exponential,Pooled AIPW,39,0.6667194575975375,0
+ATT,response model,exponential,Forest DSM,39,0.14120069784750194,37
+ATT,response model,exponential,Forest AIPW,39,0.16842119259396618,37
+ATT,response model,linear,FedDSM,6,0.24808494271144976,0
+ATT,response model,linear,Fed-AIPW FedAvg,6,0.7695148812946813,0
+ATT,response model,linear,Fed-AIPW NN,6,0.8753250776088318,0
+ATT,response model,linear,Meta-SW AIPW,6,0.792896373922512,0
+ATT,response model,linear,Pooled IPW,6,0.7875746421797943,0
+ATT,response model,linear,Pooled AIPW,6,0.7652245521383128,0
+ATT,response model,linear,Forest DSM,6,0.1555411434026657,5
+ATT,response model,linear,Forest AIPW,6,0.245050553174357,3
+ATT,response model,step,FedDSM,32,0.3478576381277606,0
+ATT,response model,step,Fed-AIPW FedAvg,32,0.7130984831060874,0
+ATT,response model,step,Fed-AIPW NN,32,0.7320367275919809,0
+ATT,response model,step,Meta-SW AIPW,32,0.701517893074613,0
+ATT,response model,step,Pooled IPW,32,0.7994555165069684,0
+ATT,response model,step,Pooled AIPW,32,0.7780273958499728,0
+ATT,response model,step,Forest DSM,32,0.1251370080651156,31
+ATT,response model,step,Forest AIPW,32,0.1565929796402178,29
+ATT,% treated,0.35,FedDSM,40,0.3391884844433505,0
+ATT,% treated,0.35,Fed-AIPW FedAvg,40,0.6473146042877336,0
+ATT,% treated,0.35,Fed-AIPW NN,40,0.6627923795740671,0
+ATT,% treated,0.35,Meta-SW AIPW,40,0.6478530497394297,0
+ATT,% treated,0.35,Pooled IPW,40,0.7972995797389636,0
+ATT,% treated,0.35,Pooled AIPW,40,0.678140802241829,0
+ATT,% treated,0.35,Forest DSM,40,0.13509560199338638,38
+ATT,% treated,0.35,Forest AIPW,40,0.17435935788727686,37
+ATT,% treated,0.65,FedDSM,37,0.28613173428060623,0
+ATT,% treated,0.65,Fed-AIPW FedAvg,37,0.722849800212429,0
+ATT,% treated,0.65,Fed-AIPW NN,37,0.7472666649489043,0
+ATT,% treated,0.65,Meta-SW AIPW,37,0.7009047871270094,0
+ATT,% treated,0.65,Pooled IPW,37,0.8107470133977009,0
+ATT,% treated,0.65,Pooled AIPW,37,0.7666121820718867,0
+ATT,% treated,0.65,Forest DSM,37,0.13623335823829222,35
+ATT,% treated,0.65,Forest AIPW,37,0.16419813143801945,32
+ATT,effect heterogeneity,high,FedDSM,43,0.3661927048324081,0
+ATT,effect heterogeneity,high,Fed-AIPW FedAvg,43,0.8235713040469755,0
+ATT,effect heterogeneity,high,Fed-AIPW NN,43,0.8591923818705336,0
+ATT,effect heterogeneity,high,Meta-SW AIPW,43,0.8140442665859478,0
+ATT,effect heterogeneity,high,Pooled IPW,43,0.9699647279913494,0
+ATT,effect heterogeneity,high,Pooled AIPW,43,0.8769796878761846,0
+ATT,effect heterogeneity,high,Forest DSM,43,0.14888293918282805,42
+ATT,effect heterogeneity,high,Forest AIPW,43,0.1904762544237961,40
+ATT,effect heterogeneity,med,FedDSM,32,0.2544267819480493,0
+ATT,effect heterogeneity,med,Fed-AIPW FedAvg,32,0.5136968913529091,0
+ATT,effect heterogeneity,med,Fed-AIPW NN,32,0.5129197530967777,0
+ATT,effect heterogeneity,med,Meta-SW AIPW,32,0.5021084290472102,0
+ATT,effect heterogeneity,med,Pooled IPW,32,0.5950524031531069,0
+ATT,effect heterogeneity,med,Pooled AIPW,32,0.530445623249705,0
+ATT,effect heterogeneity,med,Forest DSM,32,0.11587680346878962,31
+ATT,effect heterogeneity,med,Forest AIPW,32,0.1396423103691905,28
+ATT,effect heterogeneity,none,FedDSM,2,0.13323510799265864,0
+ATT,effect heterogeneity,none,Fed-AIPW FedAvg,2,0.39308009102808866,0
+ATT,effect heterogeneity,none,Fed-AIPW NN,2,0.4009286332711579,0
+ATT,effect heterogeneity,none,Meta-SW AIPW,2,0.3881129602850242,0
+ATT,effect heterogeneity,none,Pooled IPW,2,0.5697312403730175,0
+ATT,effect heterogeneity,none,Pooled AIPW,2,0.4029481518332344,0
+ATT,effect heterogeneity,none,Forest DSM,2,0.16721711934469768,0
+ATT,effect heterogeneity,none,Forest AIPW,2,0.1953361533302326,1

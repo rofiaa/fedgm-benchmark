@@ -3,6 +3,8 @@
 IST (results/ist_cc ATE, ist_att_cc ATT, ist_single_arm_cc ATT; 30 reps per scenario,
 every method from the same Narval run) and ACIC 2016 ATT (results/gm_acic_att: rep 0 of
 each of the 77 settings, paired with results/feddsm_acic_att and feddsm_acic_flex_att).
+IHDP (results/ihdp_mc ATE, ihdp_att_cc ATT: 100 replications, paired with
+results/feddsm_ihdp(_att); FedDSM with the site-aware PS, IHDP's primary).
 
     python experiments/checks/genmatch_compare.py   # -> results/checks/genmatch_compare.csv
 
@@ -29,6 +31,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "results"
 IST = [("ist_cc", "ATE"), ("ist_att_cc", "ATT"), ("ist_single_arm_cc", "ATT")]
+IHDP = [(("ihdp_mc", "feddsm_ihdp"), "ATE"), (("ihdp_att_cc", "feddsm_ihdp_att"), "ATT")]
 ACIC = ["gm_acic_att", "feddsm_acic_att", "feddsm_acic_flex_att", "feddsm_acic_dsmrf_att"]
 BAL_ROWS = RES / "checks" / "ist_balance_rows.csv"
 BAL_METHOD = {  # balance-check method -> labels in the runs ({t} = "" for ATE, "ATT-" for ATT)
@@ -105,6 +108,9 @@ def main():
         for sc, g in d.groupby("scenario"):
             ref = "feddsm_site/FedDSM" if sc == "obs_site" else "feddsm_x/FedDSM"
             rows += _table(g, ref, "IST", est, sc, 100)
+    for names, est in IHDP:
+        d = pd.concat([_load(n) for n in names])
+        rows += _table(d, "feddsm_site/FedDSM", "IHDP", est, "100 replications", 1)
     acic = pd.concat([_load(n) for n in ACIC])
     acic = acic.drop_duplicates(["scenario", "rep", "label"])
     rows += _table(acic, "feddsm_x/FedDSM", "ACIC 2016", "ATT", "77 settings, rep 0", 1)

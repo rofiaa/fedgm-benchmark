@@ -6,13 +6,13 @@ on the same datasets, per dataset family, from the committed results.
            results/checks/decision_scorecard.csv (median ratio and wins per family)
 
 Ratio = RMSE(method) / RMSE(FedDSM) on the same datasets (< 1: method more accurate).
-Sources: results/comparison/comparison_long.csv (authors' DGPs, IHDP, ACIC 2016: mean per-
+Sources: results/comparison/comparison_long.csv (Khellaf et al.'s DGPs A and B, one family each; IHDP, ACIC 2016: mean per-
 setting RMSE over 77 x 20); results/ist, ist_att, ist_single_arm (100 datasets per IST
 setting); results/checks/genmatch_compare.csv (R GenMatch: 30 IST datasets, ACIC ATT rep 0,
 with FedDSM on the same datasets); results/fedgm_ablation/paired.csv (Fed-GenMatch, single-
 arm, 235 and 50 treated); results/longtail/paired.csv. FedDSM uses each dataset's primary
 propensity score. R GenMatch: the better of plain and bias-adjusted per cell (lenient to
-GenMatch); its authors'-DGP pilot (2 datasets per scenario) is excluded. Accuracy only.
+GenMatch); its Khellaf-DGP pilot (2 datasets per scenario) is excluded. Accuracy only.
 """
 
 from pathlib import Path
@@ -24,16 +24,20 @@ ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "results"
 OUT = RES / "checks"
 
-METHODS = ["FedDSM", "Fed-AIPW, FedAvg (paper)", "Fed-AIPW, NN (paper)†", "Meta-SW AIPW",
+METHODS = ["FedDSM", "Fed-AIPW, FedAvg (Khellaf)", "Fed-AIPW, NN (Khellaf)†", "Meta-SW AIPW",
            "Pooled PS IPW", "Pooled PS AIPW", "R GenMatch", "Fed-GenMatch (Bret)",
            "Forest DSM (central)", "Forest AIPW (central)"]
 
-COMP_KEYS = {"fed_AIPW:fedavg": "Fed-AIPW, FedAvg (paper)", "fed_AIPW:nn": "Fed-AIPW, NN (paper)†",
+COMP_KEYS = {"fed_AIPW:fedavg": "Fed-AIPW, FedAvg (Khellaf)", "fed_AIPW:nn": "Fed-AIPW, NN (Khellaf)†",
              "meta_AIPW": "Meta-SW AIPW", "pooled_IPW-Hajek": "Pooled PS IPW",
              "pooled_AIPW": "Pooled PS AIPW", "flex_DSM-RF": "Forest DSM (central)",
              "flex_AIPW-RF-rfps": "Forest AIPW (central)"}
 PRIMARY = {"Authors' DGPs": "x", "IHDP": "site", "ACIC 2016": "x"}
-FAMILY = {"Authors' DGPs": "Authors' simulations", "IHDP": "IHDP", "ACIC 2016": "ACIC 2016"}
+FAMILY = {"IHDP": "IHDP", "ACIC 2016": "ACIC 2016"}  # Khellaf et al.'s DGPs: one family per DGP
+
+
+def _family(ds, sc):
+    return f"Khellaf DGP {sc[0]}" if ds == "Authors' DGPs" else FAMILY[ds]
 
 
 def _comparison():
@@ -53,13 +57,13 @@ def _comparison():
         gm = g[g.key.isin(["gm", "gm-ba"])].rmse.dropna()
         if len(gm):
             out["R GenMatch"] = float(gm.min())
-        rows += [dict(family=FAMILY[ds], cell=f"{ds} {est} {sc}", method=m, rmse=v,
+        rows += [dict(family=_family(ds, sc), cell=f"{ds} {est} {sc}", method=m, rmse=v,
                       ratio=v / r0) for m, v in out.items()]
     return rows
 
 
 def _ist():
-    labels = {"fed_fedavg/{p}AIPW": "Fed-AIPW, FedAvg (paper)", "fed_nn/{p}AIPW": "Fed-AIPW, NN (paper)†",
+    labels = {"fed_fedavg/{p}AIPW": "Fed-AIPW, FedAvg (Khellaf)", "fed_nn/{p}AIPW": "Fed-AIPW, NN (Khellaf)†",
               "meta_logistic/{p}AIPW": "Meta-SW AIPW",
               "pooled_logistic/{p}IPW-Hajek_pooled": "Pooled PS IPW",
               "pooled_logistic/{p}AIPW": "Pooled PS AIPW", "flex_ref/DSM-RF": "Forest DSM (central)",
@@ -89,6 +93,8 @@ def _genmatch():
     g = pd.read_csv(RES / "checks" / "genmatch_compare.csv")
     rows = []
     for (ds, est, sc), h in g.groupby(["dataset", "estimand", "scenario"]):
+        if ds == "IHDP":  # IHDP's GenMatch rows come from comparison_long (same 100 replications)
+            continue
         ref = "feddsm_site/FedDSM" if sc == "obs_site" else "feddsm_x/FedDSM"
         r0 = float(h[h.label == ref].rmse.iloc[0])
         gm = float(h[h.label.isin(["gm_xps/GM", "gm_xps/GM-BA"])].rmse.min())
@@ -135,7 +141,7 @@ def main():
          .reset_index())
     s.to_csv(OUT / "decision_scorecard.csv", index=False)
     wide = s.pivot(index="method", columns="family", values="median_ratio").reindex(METHODS)
-    fams = ["Authors' simulations", "IHDP", "ACIC 2016", "IST, both arms at sites",
+    fams = ["Khellaf DGP A", "Khellaf DGP B", "IHDP", "ACIC 2016", "IST, both arms at sites",
             "IST single-arm", "Long-tailed"]
     with pd.option_context("display.width", 250):
         print(wide[fams].round(2).to_string())

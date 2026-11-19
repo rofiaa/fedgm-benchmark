@@ -1,19 +1,22 @@
 method,family,median_ratio,cells,beats_feddsm
-"Fed-AIPW, FedAvg (paper)",ACIC 2016,2.185479327050429,2,0
-"Fed-AIPW, FedAvg (paper)",Authors' simulations,1.4950412587808786,12,0
-"Fed-AIPW, FedAvg (paper)",IHDP,1.2865940537707745,2,0
-"Fed-AIPW, FedAvg (paper)","IST, both arms at sites",1.1937250397861479,6,1
-"Fed-AIPW, NN (paper)†",ACIC 2016,2.2774846419256214,2,0
-"Fed-AIPW, NN (paper)†",Authors' simulations,1.1448679598900138,12,1
-"Fed-AIPW, NN (paper)†",IHDP,1.1082672769810276,2,1
-"Fed-AIPW, NN (paper)†","IST, both arms at sites",1.1542300493921354,6,2
+"Fed-AIPW, FedAvg (Khellaf)",ACIC 2016,2.185479327050429,2,0
+"Fed-AIPW, FedAvg (Khellaf)",IHDP,1.2865940537707745,2,0
+"Fed-AIPW, FedAvg (Khellaf)","IST, both arms at sites",1.1937250397861479,6,1
+"Fed-AIPW, FedAvg (Khellaf)",Khellaf DGP A,1.868965608845414,6,0
+"Fed-AIPW, FedAvg (Khellaf)",Khellaf DGP B,1.1233186066582421,6,0
+"Fed-AIPW, NN (Khellaf)†",ACIC 2016,2.2774846419256214,2,0
+"Fed-AIPW, NN (Khellaf)†",IHDP,1.1082672769810276,2,1
+"Fed-AIPW, NN (Khellaf)†","IST, both arms at sites",1.1542300493921354,6,2
+"Fed-AIPW, NN (Khellaf)†",Khellaf DGP A,1.1532286585408615,6,1
+"Fed-AIPW, NN (Khellaf)†",Khellaf DGP B,1.1359400105652466,6,0
 Fed-GenMatch (Bret),IST single-arm,1.183695466354892,2,0
 Fed-GenMatch (Bret),Long-tailed,1.3953153726079408,5,1
 FedDSM,ACIC 2016,1.0,2,0
-FedDSM,Authors' simulations,1.0,12,0
 FedDSM,IHDP,1.0,2,0
 FedDSM,IST single-arm,1.0,1,0
 FedDSM,"IST, both arms at sites",1.0,6,0
+FedDSM,Khellaf DGP A,1.0,6,0
+FedDSM,Khellaf DGP B,1.0,6,0
 FedDSM,Long-tailed,1.0,5,0
 Forest AIPW (central),ACIC 2016,0.6116326683710942,2,2
 Forest AIPW (central),IST single-arm,0.9130328219190174,1,1
@@ -24,22 +27,25 @@ Forest DSM (central),IST single-arm,1.0066474453952106,1,0
 Forest DSM (central),"IST, both arms at sites",1.0016265157507473,6,1
 Forest DSM (central),Long-tailed,0.4835163880655021,5,4
 Meta-SW AIPW,ACIC 2016,2.399702194287384,2,0
-Meta-SW AIPW,Authors' simulations,1.1745899204032741,8,1
 Meta-SW AIPW,IHDP,5.818794999321534,2,0
 Meta-SW AIPW,"IST, both arms at sites",1.538967783552383,6,1
+Meta-SW AIPW,Khellaf DGP A,1.117373169997153,4,1
+Meta-SW AIPW,Khellaf DGP B,1.191646023487619,4,0
 Pooled PS AIPW,ACIC 2016,2.237654848066415,2,0
-Pooled PS AIPW,Authors' simulations,2.267795542355987,12,0
 Pooled PS AIPW,IHDP,1.4454958909951467,2,0
 Pooled PS AIPW,IST single-arm,1.140746828954101,1,0
 Pooled PS AIPW,"IST, both arms at sites",1.3116702292161562,6,1
+Pooled PS AIPW,Khellaf DGP A,2.4068231457630294,6,0
+Pooled PS AIPW,Khellaf DGP B,2.125849553380986,6,0
 Pooled PS AIPW,Long-tailed,1.2997348105825022,5,2
 Pooled PS IPW,ACIC 2016,2.2326786883299587,2,0
-Pooled PS IPW,Authors' simulations,2.444319992634537,12,0
 Pooled PS IPW,IHDP,1.5995972005192574,2,0
 Pooled PS IPW,IST single-arm,0.8727956524911543,1,1
 Pooled PS IPW,"IST, both arms at sites",1.3813173273203896,6,0
+Pooled PS IPW,Khellaf DGP A,2.4489485949274776,6,0
+Pooled PS IPW,Khellaf DGP B,2.3752175043850516,6,0
 Pooled PS IPW,Long-tailed,1.4882426949402936,5,2
 R GenMatch,ACIC 2016,1.5896828594550443,1,0
 R GenMatch,IHDP,1.6482180376600328,2,0
-R GenMatch,IST single-arm,1.3418314833190799,1,0
-R GenMatch,"IST, both arms at sites",1.1415509504113999,6,1
+R GenMatch,IST single-arm,1.3418314833190796,1,0
+R GenMatch,"IST, both arms at sites",1.1415509504113994,6,1
