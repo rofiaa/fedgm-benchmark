@@ -9,6 +9,19 @@ Later stages add Meta-GM (per-site GenMatch, sample-size-weighted) and a federat
 
 The RCT paper (Khellaf et al., AISTATS 2025, arXiv:2410.16870) is OUT OF SCOPE for now.
 
+## Two projects, one repo (2026-11-19)
+- **Fed-GenMatch** is the grant-funded main project: federated genetic matching, starting
+  from Bret Nestor's draft (`src/estimators/fedgm.py`, `src/privacy/fedgm_attacks.py`).
+- **FedDSM** is a side project the professor wants kept (`src/estimators/feddsm.py`,
+  `src/estimators/flex_outcome.py`, `src/privacy/feddsm_attacks.py`).
+- Everything else in `src/` is the shared core: datasets, harness, baselines (Khellaf's
+  estimators, Meta-SW, pooled PS, oracle, centralized GenMatch), privacy metrics.
+- `tests/test_project_boundary.py` enforces it: the shared core imports neither project,
+  and neither project imports the other. `experiments/` scripts may import both.
+- Findings logs: `docs/findings_fedgm.md` (G1, …), `docs/findings_feddsm.md` (D1, …);
+  `docs/findings.md` keeps F1–F7, N1–N20 and new shared findings (N21, …).
+- In grant-facing material, Fed-GenMatch is the method; FedDSM appears as a comparator.
+
 ## Estimand and conventions
 - Estimand: **ATE** (risk difference). GenMatch/Match default to ATT — always pass `estimand="ATE"`.
 - Matching SEs: Abadie–Imbens (as returned by `Matching::Match`).
@@ -197,10 +210,11 @@ notebook's code (they differ from App. D Table 2; F3).
 - IST (`src/dgps/ist.py`, data via `setup/download_ist.sh`; design fixed in
   docs/ist_design.md): real patients/countries/6-month death as Y(0), simulated treatment
   and effect, exact truth. Scenarios obs_good/obs_poor/obs_site (site confounds; use
-  FedDSM ps="site") and single_arm (Bret Nestor's setting: treated = one trial site).
+  FedDSM ps="site") and single_arm (Bret Nestor's single-arm setting: treated data shareable; our loader
+  puts every treated patient at one extra site H = 9, which is our choice, not his assumption).
   Configs `ist.py`, `ist_att.py`, `ist_single_arm.py`; results in findings N14.
   GenMatch on ACIC: `gm_acic(_att).py` (reduced search budget; Narval).
-- FedDSM (our proposed method; docs/findings.md N5–N8) in `src/estimators/feddsm.py`
+- FedDSM (side project; our method; docs/findings.md N5–N8, new: docs/findings_feddsm.md) in `src/estimators/feddsm.py`
   (`estimate_multi(df, estimands, target="ATE"|"ATT", ps="x"|"site"|"khellaf", M=4)`):
   match on (logit ê, cross-fitted quadratic prognostic score m̂₀ [, m̂₁]) with
   Mahalanobis, M = 4, same-model bias adjustment. ê by distributed Newton (exact pooled

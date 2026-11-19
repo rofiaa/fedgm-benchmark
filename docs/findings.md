@@ -1,5 +1,9 @@
 # Findings on the authors' code and paper
 
+> **Logs by project (2026-11-19).** This file keeps F1–F7, N1–N20 and new findings on
+> the shared datasets and baselines (N21 onwards). New Fed-GenMatch findings go in
+> `docs/findings_fedgm.md` (G1, …), new FedDSM findings in `docs/findings_feddsm.md` (D1, …).
+
 Issues found while wrapping Khellaf, Bellet & Josse (arXiv:2505.17961v4) and its code
 (`third_party/FedCausal-ObservationalStudies`, commit `e5f4409`). The submodule is never
 edited; each entry says how our wrapper (`src/estimators/fed_ps.py`) handles it.

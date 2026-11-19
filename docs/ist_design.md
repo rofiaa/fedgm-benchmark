@@ -50,7 +50,7 @@ exact, and the outcome-covariate relation is real (no model of ours generates it
 | `obs_good` | 0.6 | 0 | 40% | ATE, ATT | site not a confounder |
 | `obs_poor` | 1.8 | 0 | 40% | ATE, ATT | poor overlap |
 | `obs_site` | 1.2 | -1.5..+1.5 | 40% | ATE, ATT | low-mortality countries treat more: **site is a confounder** (country mortality 13-30% beyond case mix) |
-| `single_arm` | 1.2 | 0 | 8% | ATT | Bret's setting: treated form one extra "trial" site (H = 9); the 9 country sites hold controls only |
+| `single_arm` | 1.2 | 0 | 8% | ATT | Bret's single-arm setting (treated data shareable). Our placement: treated form one extra "trial" site (H = 9); the 9 country sites hold controls only |
 
 ## Estimators
 
