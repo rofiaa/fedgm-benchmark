@@ -63,3 +63,49 @@ def fold_fits(B, Y, W, fold, folds=5):
         r = c & (fold == f)
         out.append(np.linalg.lstsq(G - B[r].T @ B[r], g - B[r].T @ Y[r], rcond=None)[0])
     return np.array(out)
+
+
+# --- Record reconstruction from a (site, fold) cell's prognostic sums ---------------------
+
+def _vech_rows(B):
+    iu = np.triu_indices(B.shape[1])
+    return B[:, iu[0]] * B[:, iu[1]]
+
+
+def _milp_equal(F, target, tol, time_limit, objective=None):
+    """z in {0,1}^N with F z = target (rows scaled to max |F| = 1, tolerance tol in those
+    units); returns (z or None, HiGHS status, seconds). HiGHS's presolve can declare these
+    narrow equality systems infeasible when they are not (E2c: 40 of 195 IST cells), so an
+    'infeasible' answer is retried once without presolve."""
+    import time
+
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    sc = np.abs(F).max(1)
+    sc[sc == 0] = 1.0
+    t0 = time.perf_counter()
+    kw = dict(c=np.zeros(F.shape[1]) if objective is None else objective,
+              constraints=LinearConstraint(F / sc[:, None], target / sc - tol, target / sc + tol),
+              integrality=np.ones(F.shape[1]), bounds=Bounds(0, 1))
+    res = milp(**kw, options={"time_limit": time_limit})
+    if res.status == 2:
+        left = max(time_limit - (time.perf_counter() - t0), 1.0)
+        res = milp(**kw, options={"time_limit": left, "presolve": False})
+    z = None if res.x is None else np.round(res.x).astype(bool)
+    return z, int(res.status), time.perf_counter() - t0
+
+
+def cell_membership(B_cand, BtB, tol=1e-6, time_limit=300, objective=None):
+    """Which candidates (rows of B_cand: the attacker's population patients of the site, on
+    FedDSM's basis) form the cell whose B'B was released? Integer program
+    Σ z_i vech(b_i b_iᵀ) = vech(B'B), z binary. The count is the intercept entry, so it is
+    part of the constraints. objective: optional linear cost (for evaluation only, e.g.
+    to search for a second solution). Returns (mask over candidates or None, status, s)."""
+    iu = np.triu_indices(BtB.shape[0])
+    return _milp_equal(_vech_rows(B_cand).T, BtB[iu], tol, time_limit, objective)
+
+
+def cell_outcomes(B_members, BtY, tol=1e-6, time_limit=300, objective=None):
+    """Binary outcomes y of known members from the released B'Y: Σ y_i b_i = B'Y. Unique
+    when the members' basis rows are linearly independent (cells up to the basis size);
+    otherwise one of possibly several solutions. Returns (y or None, status, s)."""
+    return _milp_equal(B_members.T, BtY, tol, time_limit, objective)

@@ -40,7 +40,7 @@ already notes.
 
 | # | Change | Removes | Remaining leak | Accuracy cost (to measure) |
 |---|---|---|---|---|
-| O1 | **Local matching with replacement.** Each site matches every broadcast treated unit to its own nearest control and sends only that distance per treated (n_t numbers, not n_t × n_{c,k}); the coordinator assigns each treated unit to the site with the smallest. | cause 1 (B, C never leave) | the n_t minimum distances. **[analysis]** δ²(W) = Σ_ℓ w_ℓ (x̃ᵗ_ℓ − x̃ᶜ_ℓ)² is linear in w, so if a treated unit's nearest control stays the same over p evaluations, its \|x̃ᵗ_ℓ − x̃ᶜ_ℓ\| per covariate follows (sign ambiguous, trivial for binary covariates) | with vs without replacement; reuse of controls |
+| O1 | **Local matching with replacement.** Each site matches every broadcast treated unit to its own nearest control and sends only that distance per treated (n_t numbers, not n_t × n_{c,k}); the coordinator assigns each treated unit to the site with the smallest. | cause 1 (B, C never leave) | the n_t minimum distances. **[measured, findings_fedgm G2]** δ²(W) is linear in w while the nearest control stays the same, so the coordinator recovers \|x̃ᵗ_ℓ − x̃ᶜ_ℓ\| per coordinate: after a full search, 20% of controls exposed, 8% rebuilt exactly, most of the rest re-identified (≈ 235 treated, IST) | with vs without replacement; reuse of controls |
 | O2 | **Secure argmin across sites** (MPC comparison of the K minimum distances per treated): the coordinator learns only the winning site per treated, or nothing. | O1's remaining leak | which site wins, per treated and evaluation | none (exact); cost n_t (K − 1) secure comparisons per evaluation |
 | O3 | **Balance by secure aggregation**: each site sums Σx, Σx², count over its own matched controls (weighted by reuse); the coordinator receives only the global sums. | cause 2 (indices unknown, per-site sums hidden) | the global matched-control mean and variance per evaluation; membership by differencing across evaluations | none (exact) |
 | O4 | **DP on the global balance sums, accounted per patient**: Gaussian noise; sensitivity bounded by a reuse cap c (with replacement) or by the one-swap property (without; docs/privacy_math.tex); zCDP composition over evaluations. Cut evaluations (smaller GA budget) or choose W by a private selection rule (report-noisy-min), since only the ranking of candidates matters. | cause 3 | formal ε, δ per patient | noisy objective → worse W; smaller search |
@@ -60,8 +60,10 @@ measure.
 All on the IST single-arm datasets (100, ≈ 235 and 50 treated) and the long-tailed
 scenarios, paired with the draft's version:
 1. **With vs without replacement**, and a reuse cap c ∈ {1, 2, 4}: RMSE, max |SMD|.
+   **Done (G1): no accuracy cost.**
 2. **O1's leak:** run the attack in §3 (fixed nearest control across evaluations) on the
-   minimum distances; if it works, O2 is required, not optional.
+   minimum distances; if it works, O2 is required, not optional. **Done (G2): it works;
+   O2 is required.**
 3. **O4's cost:** noisy objective at several per-patient budgets with a reduced search
    (e.g. pop 20 × 10 generations): RMSE vs ε.
 4. **O3's residual leak:** membership AUROC on the sequence of global balance sums.

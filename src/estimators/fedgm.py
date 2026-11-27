@@ -43,8 +43,23 @@ Sigma (SIGMAS):
                     correlation R shrunk toward I by the Ledoit-Wolf weight alpha
   "pooled_within"   ((n_t - 1) S_t + (n_c - 1) S_c) / (n - 2): needs the control sites'
                     sums of x and x x' (one round)
+  "pooled_diag"     diag((s_t^2 + s_c^2) / 2), both variances before matching (s_c^2 over
+                    all controls): per-covariate scaling, each weight belongs to one
+                    covariate, as in R's GenMatch (which uses the full-sample SD). Needs
+                    the control sites' n, sum x, sum x^2 once (pooled_sd_federated);
+                    the same SDs as smd_den="pooled". Added 2026-11-21 (findings_fedgm G4).
 Floor: a binary covariate's treated variance is p~(1 - p~), p~ = (sum x + 1)/(n_t + 2);
 a continuous one is at least 1e-6 times its pooled variance.
+
+Objective denominator (smd_den, added 2026-11-21, G4):
+  "matched"  the draft's eq. 11: sqrt((s_t^2 + s_c^2(W)) / 2), s_c^2 over the matched
+             controls, so it moves with W (the search can lower |SMD| by raising the
+             matched controls' variance)
+  "pooled"   fixed: sqrt((s_t^2 + s_c^2) / 2) before matching, s_c^2 over all controls
+             (the denominator src.estimators.balance.smd reports)
+  "treated"  fixed: the treated SD, floored as the "diag" normaliser (binary: p~(1 - p~),
+             p~ = (sum x + 1) / (n_t + 2)); the usual ATT convention (cobalt). Needs no
+             control data. Added 2026-11-24 (docs/fedgm_objective.md, Part III).
 
 Estimands: "FedGM" (searched w) and "FedMaha" (w = 1: the same normaliser, no search).
 """
@@ -56,10 +71,12 @@ import pandas as pd
 from scipy.optimize import linear_sum_assignment
 from sklearn.covariance import ledoit_wolf_shrinkage
 
-from src.estimators.balance import max_abs_smd
+from src.estimators.balance import match_diagnostics, max_abs_smd
 
 ESTIMANDS = ("FedGM", "FedMaha")
-SIGMAS = ("diag", "treated_raw", "treated_shrunk", "pooled_within")
+BA_ESTIMANDS = ("FedGM-BA", "FedMaha-BA")  # bias-adjusted (needs bias_adjust)
+SIGMAS = ("diag", "treated_raw", "treated_shrunk", "pooled_within", "pooled_diag")
+SMD_DENS = ("matched", "pooled", "treated")
 GA_DEFAULTS = {"pop_size": 100, "max_generations": 100, "wait_generations": 10,
                "tournament": 2, "blx_alpha": 0.5, "mutation_sd": 0.25,
                "log10_bounds": (-2.0, 2.0)}
@@ -93,18 +110,21 @@ def normaliser(Xt, Xc, sigma):
             cov = np.diag(var)
         else:
             Z = (Xt - Xt.mean(0)) / np.sqrt(var)
-            R = np.cov(Z, rowvar=False)
+            R = np.atleast_2d(np.cov(Z, rowvar=False))   # 1 variable: 1 x 1
             np.fill_diagonal(R, 1.0)
             alpha = float(ledoit_wolf_shrinkage(Z, assume_centered=True))
             info["shrinkage"] = alpha
             sd = np.sqrt(var)
             cov = ((1 - alpha) * R + alpha * np.eye(len(var))) * np.outer(sd, sd)
     elif sigma == "treated_raw":
-        cov = np.cov(Xt, rowvar=False)
+        cov = np.atleast_2d(np.cov(Xt, rowvar=False))
+    elif sigma == "pooled_diag":
+        var = pooled_sd(Xt, Xc) ** 2
+        cov = np.diag(np.maximum(var, 1e-12 * max(var.max(), 1e-12)))
     elif sigma == "pooled_within":
         nt, nc = len(Xt), len(Xc)
-        cov = ((nt - 1) * np.cov(Xt, rowvar=False) + (nc - 1) * np.cov(Xc, rowvar=False)) \
-            / (nt + nc - 2)
+        cov = np.atleast_2d((nt - 1) * np.cov(Xt, rowvar=False)
+                            + (nc - 1) * np.cov(Xc, rowvar=False)) / (nt + nc - 2)
     else:
         raise ValueError(f"sigma must be one of {SIGMAS}")
     S, rank = _inv_sqrt(cov)
@@ -118,6 +138,20 @@ def distances(Tt, Tc, w):
     return (Tt ** 2 * w).sum(1)[:, None] - 2 * (Tt * w) @ Tc.T + (Tc ** 2 * w).sum(1)[None]
 
 
+def _m_nearest(D, m):
+    """Each row's m smallest columns, the same as np.argsort(D, kind="stable")[:, :m]
+    (ties broken by column index), via a partial sort."""
+    if m >= D.shape[1]:
+        return np.argsort(D, axis=1, kind="stable")[:, :m]
+    kth = np.partition(D, m - 1, axis=1)[:, m - 1]
+    out = np.empty((D.shape[0], m), dtype=int)
+    for i, (row, v) in enumerate(zip(D, kth)):
+        less = np.flatnonzero(row < v)
+        cand = np.concatenate([less, np.flatnonzero(row == v)[:m - len(less)]])
+        out[i] = cand[np.lexsort((cand, row[cand]))]
+    return out
+
+
 def assign(D, m, reuse=1):
     """Optimal 1:m matching: (n_t, m) control indices.
 
@@ -127,7 +161,7 @@ def assign(D, m, reuse=1):
     docs/fedgm_protocol_options.md O1)."""
     nt, nc = D.shape
     if reuse is None:
-        return np.argsort(D, axis=1, kind="stable")[:, :m]
+        return _m_nearest(D, m)
     if m * nt > reuse * nc:
         raise ValueError(f"1:{m} matching with reuse {reuse} needs {m * nt} control slots, "
                          f"have {reuse * nc}")
@@ -135,6 +169,26 @@ def assign(D, m, reuse=1):
     out = np.empty(m * nt, dtype=int)
     out[rows] = cols % nc
     return out.reshape(nt, m)
+
+
+def pooled_sd(Xt, Xc):
+    """sqrt((s_t^2 + s_c^2) / 2) per covariate, both before matching (ddof = 1)."""
+    return np.sqrt((Xt.var(0, ddof=1) + Xc.var(0, ddof=1)) / 2)
+
+
+def pooled_sd_federated(Xt, Xc_sites):
+    """pooled_sd from one round: each control site sends (n_k, sum x, sum x^2) over all
+    its controls (securely aggregated in practice: only the totals are needed)."""
+    n = sum(len(Xk) for Xk in Xc_sites)
+    s = sum(Xk.sum(0) for Xk in Xc_sites)
+    q = sum((Xk ** 2).sum(0) for Xk in Xc_sites)
+    var_c = np.maximum(q / (n - 1) - n / (n - 1) * (s / n) ** 2, 0.0)
+    return np.sqrt((Xt.var(0, ddof=1) + var_c) / 2)
+
+
+def fixed_max_smd(Xt, Xc_matched, den):
+    """max_l |SMD_l| with a fixed denominator `den` (smd_den="pooled")."""
+    return _max_ratio(Xt.mean(0) - Xc_matched.mean(0), den)
 
 
 def bret_max_smd(Xt, Xc_matched):
@@ -151,10 +205,12 @@ def _max_ratio(diff, den):
     return float(s.max())
 
 
-def federated_objective(Xt, Xc_sites, S, w, m):
+def federated_objective(Xt, Xc_sites, S, w, m, den=None):
     """The draft's protocol, site by site: the trial site broadcasts the whitened
     treated rows and A; site k returns B_k, C_k; the coordinator assigns; site k returns
     the matched controls' (n_k, sum x, sum x^2); the coordinator pools (eq. 10-12).
+    den: a fixed denominator (smd_den="pooled": pooled_sd_federated, computed once);
+    None = the draft's matched-control denominator.
     Returns (matched indices into the stacked controls, objective)."""
     Tt = Xt @ S
     A = (Tt ** 2 * w).sum(1)
@@ -170,7 +226,8 @@ def federated_objective(Xt, Xc_sites, S, w, m):
         n_s, s_s, q_s = n_s + len(Mk), s_s + Mk.sum(0), q_s + (Mk ** 2).sum(0)
     mean_c = s_s / n_s
     var_c = np.maximum(q_s / (n_s - 1) - n_s / (n_s - 1) * mean_c ** 2, 0.0)
-    den = np.sqrt((Xt.var(0, ddof=1) + var_c) / 2)
+    if den is None:
+        den = np.sqrt((Xt.var(0, ddof=1) + var_c) / 2)
     return idx, _max_ratio(Xt.mean(0) - mean_c, den)
 
 
@@ -217,58 +274,95 @@ def estimate(df, estimand="FedGM", **cfg):
 
 
 def estimate_multi(df, estimands=ESTIMANDS, sigma="treated_raw", m=1, seed=None,
-                   ga_params=None, target="ATT", reuse=1):
+                   ga_params=None, target="ATT", reuse=1, match_on=None,
+                   smd_den="matched", bias_adjust=None):
     """{estimand: result} for the ATT; one search serves "FedGM", "FedMaha" needs none.
 
     The default sigma is the draft's (S_t); docs/fedgm_ablation.md runs all four arms.
 
     df: X1..Xd, W, Y (H is ignored: the protocol's result does not depend on how the
     controls are split over sites). reuse: see assign (1 = the draft; matched controls
-    enter the moments, the estimate and unit_weights with their multiplicity). Extras: max_smd_bret (the objective), fedgm_w
+    enter the moments, the estimate and unit_weights with their multiplicity). Extras: fedgm_w
     ({covariate: w}), sigma, m, sigma_rank, shrinkage, generations, n_evals,
-    unit_weights."""
+    unit_weights.
+    match_on: optional DataFrame (rows aligned with df) of the variables to match on,
+    e.g. selected covariates plus a prognostic score (fedgm_select); the distance, the
+    normaliser and the objective use them, while max_smd stays over all X columns.
+    smd_den: the objective's denominator, "matched" (draft eq. 11), "pooled" (fixed,
+    before matching) or "treated" (fixed, the floored treated SD). Extras also: smd_den, objective (the searched value), and
+    max_smd_bret (eq. 11 at the result, whichever was searched).
+    bias_adjust: optional prognostic score m̂0 for every row (aligned with df). Then the
+    estimands "FedGM-BA" / "FedMaha-BA" reuse the FedGM / FedMaha matches and correct each
+    treated unit's comparison by the same model, as FedDSM (added 2026-11-21):
+    τ̂ = mean_t(Y − m̂0) − mean over matched controls, with multiplicity, of (Y − m̂0).
+    Federated: one more aggregate after the search, Σ_j K_j (Y_j − m̂0(x_j)) over each
+    site's matched controls (K_j = times used)."""
     t0 = time.perf_counter()
     if target != "ATT":
         raise ValueError("Fed-GenMatch is a single-arm (ATT) design")
-    cols = [c for c in df if c[0] == "X" and c[1:].isdigit()]
-    X = df[cols].to_numpy(float)
+    x_cols = [c for c in df if c[0] == "X" and c[1:].isdigit()]
+    cols = x_cols if match_on is None else list(match_on.columns)
+    X = (df[x_cols] if match_on is None else match_on).to_numpy(float)
     W = df["W"].to_numpy()
     Y = df["Y"].to_numpy(float)
     Xt, Xc, Yt, Yc = X[W == 1], X[W == 0], Y[W == 1], Y[W == 0]
+    if smd_den not in SMD_DENS:
+        raise ValueError(f"smd_den must be one of {SMD_DENS}")
     S, info = normaliser(Xt, Xc, sigma)
+    den = (np.sqrt(_floored_treated_var(Xt, np.vstack([Xt, Xc]))[0]) if smd_den == "treated"
+           else pooled_sd(Xt, Xc))
     Tt, Tc = Xt @ S, Xc @ S
     p = len(cols)
 
     def run(w):
         idx = assign(distances(Tt, Tc, w), m, reuse)
-        return idx, bret_max_smd(Xt, Xc[idx.ravel()])
+        Xm = Xc[idx.ravel()]
+        return idx, (bret_max_smd(Xt, Xm) if smd_den == "matched"
+                     else fixed_max_smd(Xt, Xm, den))
 
+    unknown = set(estimands) - set(ESTIMANDS) - set(BA_ESTIMANDS)
+    if unknown:
+        raise NotImplementedError(f"estimands {sorted(unknown)} are not implemented")
+    if any(e in BA_ESTIMANDS for e in estimands):
+        if bias_adjust is None:
+            raise ValueError("FedGM-BA / FedMaha-BA need bias_adjust (a prognostic score)")
+        mu = np.asarray(bias_adjust, float)
+        mut, muc = mu[W == 1], mu[W == 0]
+    base = {e: e.removesuffix("-BA") for e in estimands}
     fits = {}
-    if "FedMaha" in estimands:
+    if "FedMaha" in base.values():
         fits["FedMaha"] = (np.ones(p), 0, 1)
-    if "FedGM" in estimands:
+    if "FedGM" in base.values():
         params = dict(GA_DEFAULTS, **(ga_params or {}))
         genes, _, gens, n_evals = _search(lambda g: run(10.0 ** g)[1], p,
                                           np.random.default_rng(seed), **params)
         fits["FedGM"] = (10.0 ** genes, gens, n_evals)
     shared = time.perf_counter() - t0
 
-    out = {}
+    out, matches = {}, {}
     for est in estimands:
-        w, gens, n_evals = fits[est]
-        idx, obj = run(w)
+        w, gens, n_evals = fits[base[est]]
+        if base[est] not in matches:
+            matches[base[est]] = run(w)
+        idx, obj = matches[base[est]]
+        tau = float(Yt.mean() - Yc[idx.ravel()].mean())
+        if est in BA_ESTIMANDS:
+            tau -= float(mut.mean() - muc[idx.ravel()].mean())
         uw = np.zeros(len(df))
         ctrl_pos = np.flatnonzero(W == 0)
         uw[W == 1] = 1.0
         np.add.at(uw, ctrl_pos[idx.ravel()], 1.0)
         out[est] = {
-            "tau": float(Yt.mean() - Yc[idx.ravel()].mean()),
+            "tau": tau, "bias_adjusted": est in BA_ESTIMANDS,
             "se": float("nan"), "se_method": "none",
-            "max_smd": max_abs_smd(df[cols], W, uw),
+            "max_smd": max_abs_smd(df[x_cols], W, uw),
             "runtime": shared,
-            "max_smd_bret": obj, "fedgm_w": dict(zip(cols, map(float, w))),
+            "objective": obj, "smd_den": smd_den,
+            "max_smd_bret": bret_max_smd(Xt, Xc[idx.ravel()]),
+            "fedgm_w": dict(zip(cols, map(float, w))),
             "sigma": sigma, "m": m, "reuse": reuse, "n_distinct_controls": int(len(np.unique(idx))),
             "generations": gens, "n_evals": n_evals,
             "unit_weights": pd.Series(uw, index=df.index, name="w_match"), **info,
+            **match_diagnostics(df[x_cols], W, uw),
         }
     return out

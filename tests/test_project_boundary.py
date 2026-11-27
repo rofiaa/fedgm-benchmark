@@ -16,7 +16,8 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[1] / "src"
 
 PROJECTS = {
-    "fedgm": {"src.estimators.fedgm", "src.privacy.fedgm_attacks"},
+    "fedgm": {"src.estimators.fedgm", "src.estimators.fedgm_select",
+              "src.privacy.fedgm_attacks"},
     # flex_outcome: centralized references for FedDSM (DSM-RF = FedDSM's matching step)
     "feddsm": {"src.estimators.feddsm", "src.estimators.flex_outcome",
                "src.privacy.feddsm_attacks"},

@@ -13,16 +13,17 @@ from src.estimators import fedgm
 _TOL = 1e-9
 
 
-def recorded_search(Xt, Xc, sigma, m=1, seed=None, ga_params=None):
+def recorded_search(Xt, Xc, sigma, m=1, seed=None, ga_params=None, reuse=1):
     """Run the draft's search exactly as fedgm.estimate_multi does, recording every
-    evaluation: (S, info, [(w, matched control indices), ...])."""
+    evaluation: (S, info, [(w, matched control indices), ...]). reuse: as fedgm.assign
+    (None = with replacement, the local matching of protocol option O1)."""
     S, info = fedgm.normaliser(Xt, Xc, sigma)
     Tt, Tc = Xt @ S, Xc @ S
     log = []
 
     def fitness(g):
         w = 10.0 ** g
-        idx = fedgm.assign(fedgm.distances(Tt, Tc, w), m).ravel()
+        idx = fedgm.assign(fedgm.distances(Tt, Tc, w), m, reuse=reuse).ravel()
         log.append((w, idx.copy()))
         return fedgm.bret_max_smd(Xt, Xc[idx])
 
@@ -139,3 +140,106 @@ def recovery_metrics(X_hat, X, mu, sd, binary, site):
     out["reid_share"] = hits / len(X)
     out["reid_baseline"] = float(len(np.unique(site)) / len(X))
     return out
+
+
+# --- Option O1 (docs/fedgm_protocol_options.md): sites send minimum distances only -------
+
+def o1_messages(Tt, Tc, site, ws):
+    """What the coordinator receives under O1: for evaluation g, site k and treated unit i,
+    the squared distance from i to site k's nearest control under weights w_g; and, for
+    scoring the attack only, that control's index (into Tc).
+    Returns (delta2, argmin), both (G, K, n_t); sites are 0..K-1."""
+    sites = np.unique(site)
+    cols = [np.flatnonzero(site == k) for k in sites]
+    G, K, nt = len(ws), len(sites), len(Tt)
+    delta2, arg = np.empty((G, K, nt)), np.empty((G, K, nt), dtype=int)
+    for g, w in enumerate(ws):
+        D = fedgm.distances(Tt, Tc, w)
+        for k, c in enumerate(cols):
+            j = np.argmin(D[:, c], axis=1)
+            arg[g, k], delta2[g, k] = c[j], D[np.arange(nt), c[j]]
+    return delta2, arg
+
+
+def log_w_neighbours(ws, k):
+    """Indices of each evaluation's k nearest evaluations (itself included) in log10 w."""
+    L = np.log10(np.asarray(ws))
+    sq = (L ** 2).sum(1)
+    D = sq[:, None] - 2 * L @ L.T + sq[None]
+    return np.argpartition(D, k - 1, axis=1)[:, :k]
+
+
+def recover_pieces(y, Wm, nbrs, rng, tol=1e-10, max_cond=1e6, min_holdout=5,
+                   max_attempts=300):
+    """Blind recovery of the linear pieces of one treated unit's O1 messages.
+    y_g = min_c w_g . d_c with d_c = (z_t - z_c)^2 (per whitened coordinate): while the
+    nearest control stays c, y is linear in w. RANSAC: fit d on an evaluation's
+    neighbours in log w, keep it if it reproduces exactly (relative tol) at least
+    `min_holdout` messages outside the neighbourhood it was fitted on, with a
+    well-conditioned design; refit on all it reproduces, and seed only from unexplained
+    evaluations. The hold-out rule matters: GA weights are blends of a few parents, so a
+    neighbourhood can be nearly degenerate and a wrong d can fit it exactly. Uses nothing
+    the coordinator lacks (y, the w's).
+    Returns [(d, inlier mask), ...]."""
+    G, p = Wm.shape
+    free = np.ones(G, bool)
+    pieces, attempts = [], 0
+    for s in rng.permutation(G):
+        if attempts >= max_attempts or not free.any():
+            break
+        if not free[s]:
+            continue
+        attempts += 1
+        nb = nbrs[s]
+        d = np.linalg.lstsq(Wm[nb], y[nb], rcond=None)[0]
+        ok = np.abs(Wm @ d - y) <= tol * (1 + np.abs(y))
+        held_out = ok.copy()
+        held_out[nb] = False
+        if held_out.sum() < min_holdout or np.linalg.cond(Wm[ok]) > max_cond:
+            continue
+        d = np.linalg.lstsq(Wm[ok], y[ok], rcond=None)[0]
+        pieces.append((np.maximum(d, 0.0), ok))
+        free &= ~ok
+    return pieces
+
+
+def link_pieces(zt, a, tol=1e-6):
+    """Resolve signs by agreement. Pieces (treated row zt[i], magnitudes a[i] = |z_t - z_c|)
+    from different treated units belong to the same control iff on every coordinate some
+    choice of signs gives the same value z_t + s a. Returns (groups: list of piece-index
+    arrays with >= 2 pieces, z: the control's whitened row per group, from the group's
+    first linked pair)."""
+    P, p = a.shape
+    parent = list(range(P))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    cand = np.stack([zt + a, zt - a], axis=1)            # (P, 2, p)
+    first_pair = {}
+    for i in range(P - 1):
+        diff = np.abs(cand[i][:, None, None, :] - cand[i + 1:][None])  # (2, P', 2, p)
+        best = diff.min(axis=(0, 2))                                   # (P', p)
+        hit = (best <= tol * (1 + np.abs(zt[i]))).all(axis=1)
+        for j in np.flatnonzero(hit) + i + 1:
+            if np.allclose(zt[i], zt[j]):
+                continue                                  # same treated unit: no information
+            parent[find(j)] = find(i)
+            first_pair.setdefault(i, j)
+    groups = {}
+    for i in range(P):
+        groups.setdefault(find(i), []).append(i)
+    out_g, out_z = [], []
+    for g in groups.values():
+        pair = next(((i, first_pair[i]) for i in g if i in first_pair), None)
+        if pair is None:
+            continue
+        i, j = pair
+        d = np.abs(cand[i][:, None, :] - cand[j][None])  # (2, 2, p)
+        si = d.min(axis=1).argmin(axis=0)
+        out_g.append(np.array(g))
+        out_z.append(cand[i][si, np.arange(p)])
+    return out_g, out_z

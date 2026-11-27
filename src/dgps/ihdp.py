@@ -34,12 +34,13 @@ def _arrays(data_dir):
     return {k: np.concatenate([p[k] for p in parts]) for k in ("x", "t", "yf", "mu0", "mu1")}
 
 
-def load(rep, data_dir=DATA_DIR, target="ATE"):
+def load(rep, data_dir=DATA_DIR, target="ATE", with_truth=False):
     """Replication `rep` (0..99) as our frame: X1..X25, H, W, Y.
 
     Rows are put in one canonical order (lexicographic in x), so the design (X, W, H)
     is identical across replications (the files shuffle rows per replication).
     target: "ATE" or "ATT", the truth put in df.attrs["tau_true"].
+    with_truth: also attach the noiseless untreated outcome as df.attrs["mu0"] (array).
     """
     if target not in ("ATE", "ATT"):
         raise ValueError("target must be 'ATE' or 'ATT'")
@@ -56,6 +57,8 @@ def load(rep, data_dir=DATA_DIR, target="ATE"):
     df.attrs["ate_true"] = float(np.mean(mu1 - mu0))
     df.attrs["att_true"] = float(np.mean((mu1 - mu0)[w == 1]))
     df.attrs["tau_true"] = df.attrs[f"{target.lower()}_true"]
+    if with_truth:
+        df.attrs["mu0"] = mu0
     return df
 
 

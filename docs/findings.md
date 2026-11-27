@@ -1136,3 +1136,29 @@ MCSE^2); |z| > 2 flags bias. No ranking. Results: results/ist_rct, results/ist_r
   removed in NumPy 2 → alias restored in `src/estimators/_authors.py` (`6de3c74`).
 - `MW_estimation(..., scale=True)` fits Θ on unscaled X and predicts on scaled X; we
   never pass `scale=True`.
+
+### N22. Prognostic score under privacy levels (shared; 2026-11-23)
+
+Design and full table: `docs/prognostic_privacy.md` (fixed before the run, one amendment
+after a 2-dataset pilot). Bret's single-arm setting: treated rows public; m̂0 fitted on
+controls. Fresh data: ACIC reps 20–29 (770), IHDP 100, IST 100.
+- **Best privacy-utility point found: `binned_t` at L1.** Ridge on main effects plus
+  threshold indicators at the *treated* deciles (free under the assumption). Released
+  per fold by secure aggregation, every bin ≥ 10 controls per fold. Treated R² on ACIC
+  0.727, against 0.487 for FedDSM's default and 0.847 for a centralized forest (67% of
+  the gap). No harm on IHDP or IST. No exact exposure. This fixes D8 at a cost of 0.056
+  R² vs N13's leaky binned score.
+- **Formal DP (ε ≤ 10) destroys every sums-based model at these sizes.** The exception
+  is a 2-number calibration of a treated-arm forest (`tcal`, R² 0.34 on ACIC at any ε).
+  A noise-aware penalty floor does not help (post-hoc, 10 datasets).
+- **Ridge on FedDSM's own basis** (`quad_ridge`) gives 0.676 for one more number per
+  fold.
+- Many-round boosting is the most accurate on ACIC (0.905) but worse than the
+  polynomial on IHDP and IST.
+- **Phase 2, end to end (fast arms; fresh ACIC reps 30–49, IST, IHDP):** `binned_t`@L1
+  is adopted for both FedDSM and Fed-GenMatch. It cuts ACIC RMSE by a quarter (FedDSM
+  0.309 → 0.231, z −5.3; Fed-GenMatch w = 1 0.264 → 0.213, z −5.2), with no harm on IST
+  or IHDP. `quad_ridge`'s R² gain does not reach the estimate. The safety fix costs
+  FedDSM 0.027 RMSE against the leaky score (z +5.2). With the GA search, Fed-GenMatch-`bt`
+  beats FedDSM-`bt` on ACIC (0.202 vs 0.231, z −3.7; G8) and ties elsewhere. The
+  membership attack on the release and the DP redesign are open.

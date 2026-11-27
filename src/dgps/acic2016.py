@@ -77,8 +77,10 @@ def _sites(X, setting, rep):
     return (u > np.cumsum(p, 1)).sum(1)
 
 
-def load(rep, setting, target="ATE"):
-    """Replication `rep` of ACIC 2016 setting `setting` (1..77): X1..X79, H, W, Y."""
+def load(rep, setting, target="ATE", with_truth=False):
+    """Replication `rep` of ACIC 2016 setting `setting` (1..77): X1..X79, H, W, Y.
+    with_truth: also attach the noiseless untreated outcome as df.attrs["mu0"] (array,
+    row order of the frame), for scoring prognostic models (docs/prognostic_privacy.md)."""
     if target not in ("ATE", "ATT"):
         raise ValueError("target must be 'ATE' or 'ATT'")
     _, acic, inp, _ = _r()
@@ -95,4 +97,6 @@ def load(rep, setting, target="ATE"):
     df.attrs["att_true"] = float(np.mean((mu1 - mu0)[w == 1]))
     df.attrs["tau_true"] = df.attrs[f"{target.lower()}_true"]
     df.attrs["setting"] = int(setting)
+    if with_truth:
+        df.attrs["mu0"] = mu0
     return df

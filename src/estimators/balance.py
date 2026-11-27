@@ -97,3 +97,26 @@ def balance_summary(table):
                 share_vr_outside=float(((cont.var_ratio < 0.5) | (cont.var_ratio > 2)).mean())
                 if len(cont) else np.nan,
                 max_ks=float(table.ks.max()))
+
+
+def match_diagnostics(X, W, weights):
+    """Distributional balance after matching/weighting, as scalar result extras
+    (docs/fedgm_objective.md, added 2026-11-24). Variance ratio VR = weighted treated /
+    weighted control variance, continuous covariates only (for a binary one it is a
+    function of the proportions).
+    diag_vr_worst:     max_j max(VR_j, 1/VR_j)
+    diag_vr_out:       share of continuous covariates with VR outside [0.5, 2]
+    diag_vr_logmean:   mean_j log VR_j (signed: < 0 = matched controls more spread out
+                       than the treated, the direction the draft's eq. 11 rewards)
+    diag_ks_max, diag_ks_mean: weighted KS over all covariates
+    diag_n_cont:       number of continuous covariates"""
+    tab = balance_table(X, W, weights)
+    cont = tab[~tab.binary]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lvr = np.log(cont.var_ratio.to_numpy(float))
+    lvr = lvr[np.isfinite(lvr)]
+    return dict(diag_vr_worst=float(np.exp(np.abs(lvr).max())) if len(lvr) else np.nan,
+                diag_vr_out=float((np.abs(lvr) > np.log(2)).mean()) if len(lvr) else np.nan,
+                diag_vr_logmean=float(lvr.mean()) if len(lvr) else np.nan,
+                diag_ks_max=float(tab.ks.max()), diag_ks_mean=float(tab.ks.mean()),
+                diag_n_cont=int(len(cont)))

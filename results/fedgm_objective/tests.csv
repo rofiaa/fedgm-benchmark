@@ -1,0 +1,109 @@
+test,scenario,metric,a,b,n,mean_a,mean_b,z,family
+Q1 A vs B,single_arm,diag_vr_logmean,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.2046937420208831,0.2006799258191102,0.9291418684833226,ist_partI
+Q1 A vs B,single_arm,diag_vr_out,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.0,0.0,,ist_partI
+Q1 A vs B,single_arm,log_vr_worst,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.36993766454920574,0.36960918238474894,0.07229411958678533,ist_partI
+Q1 A vs B,single_arm,diag_ks_max,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.1021152277463135,0.10046558200809085,1.487156938407806,ist_partI
+Q1 A vs B,single_arm,diag_ks_mean,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.01874087246456765,0.018866724163132856,-0.4269808000336606,ist_partI
+Q1 A vs B,single_arm_nt50,diag_vr_logmean,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.3002521003463883,0.2901848934788387,0.8845276639331645,ist_partI
+Q1 A vs B,single_arm_nt50,diag_vr_out,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.07999999999999999,0.04666666666666666,1.8476452861543193,ist_partI
+Q1 A vs B,single_arm_nt50,log_vr_worst,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.5322640209007468,0.521072822220036,0.6315411750804589,ist_partI
+Q1 A vs B,single_arm_nt50,diag_ks_max,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.172,0.1582,4.021882387495295,ist_partI
+Q1 A vs B,single_arm_nt50,diag_ks_mean,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.031077419354838712,0.0294516129032258,2.583548755756207,ist_partI
+Q2 B vs w=1,single_arm,diag_vr_logmean,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.2006799258191102,0.4075546425033927,-31.9517075740868,ist_partI
+Q2 B vs w=1,single_arm,diag_vr_out,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.0,0.2366666666666666,-15.568535908839582,ist_partI
+Q2 B vs w=1,single_arm,log_vr_worst,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.36960918238474894,0.7452837119408043,-37.04549345681555,ist_partI
+Q2 B vs w=1,single_arm,diag_ks_max,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.10046558200809085,0.2467085684477981,-48.92932797469634,ist_partI
+Q2 B vs w=1,single_arm,diag_ks_mean,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.018866724163132856,0.023271944089905117,-13.800711491689137,ist_partI
+Q2 B vs w=1,single_arm_nt50,diag_vr_logmean,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.2901848934788387,0.4583010837333123,-13.264303277710328,ist_partI
+Q2 B vs w=1,single_arm_nt50,diag_vr_out,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.04666666666666666,0.27999999999999997,-11.77285012220915,ist_partI
+Q2 B vs w=1,single_arm_nt50,log_vr_worst,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.521072822220036,0.7926091523528912,-12.68128100162363,ist_partI
+Q2 B vs w=1,single_arm_nt50,diag_ks_max,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.1582,0.26639999999999997,-19.271462429032308,ist_partI
+Q2 B vs w=1,single_arm_nt50,diag_ks_mean,fgs_den_all/FedGM,fgs_den_all/FedMaha,100,0.0294516129032258,0.03993548387096774,-14.938412587674044,ist_partI
+Q2 B vs FedDSM,single_arm,diag_vr_logmean,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.2006799258191102,0.1554879156477946,8.491341133956821,ist_partI
+Q2 B vs FedDSM,single_arm,diag_vr_out,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.0,0.0,,ist_partI
+Q2 B vs FedDSM,single_arm,log_vr_worst,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.36960918238474894,0.41858575845675117,-6.487369348268524,ist_partI
+Q2 B vs FedDSM,single_arm,diag_ks_max,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.10046558200809085,0.10107645166173089,-0.36947940772055493,ist_partI
+Q2 B vs FedDSM,single_arm,diag_ks_mean,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.018866724163132856,0.018207523643279634,1.8023110877570625,ist_partI
+Q2 B vs FedDSM,single_arm_nt50,diag_vr_logmean,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.2901848934788387,0.18122462471844522,10.79467789939367,ist_partI
+Q2 B vs FedDSM,single_arm_nt50,diag_vr_out,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.04666666666666666,0.023333333333333334,1.9691871017571232,ist_partI
+Q2 B vs FedDSM,single_arm_nt50,log_vr_worst,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.521072822220036,0.4799281926967201,2.2732988724978824,ist_partI
+Q2 B vs FedDSM,single_arm_nt50,diag_ks_max,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.1582,0.14578000000000002,3.7366414817811306,ist_partI
+Q2 B vs FedDSM,single_arm_nt50,diag_ks_mean,fgs_den_all/FedGM,feddsm_x/FedDSM,100,0.0294516129032258,0.027683333333333334,2.8424173905238486,ist_partI
+Q3 accuracy A vs B,single_arm,rmse,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.030046575782974094,0.029170617379110544,0.4862720658068633,ist_partI
+Q3 accuracy A vs B,single_arm_nt50,rmse,fedgm_treated_raw/FedGM,fgs_den_all/FedGM,100,0.06720581356782404,0.060450126006283404,2.038372172455625,ist_partI
+Q1 A vs B,single_arm,diag_vr_logmean,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.04681531085895332,0.04330707493448723,3.0613878773186673,ist
+Q1 A vs B,single_arm,diag_vr_out,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.0,0.0,,ist
+Q1 A vs B,single_arm,log_vr_worst,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.22176412005359392,0.22201942885452006,-0.11470062018722005,ist
+Q1 A vs B,single_arm,diag_ks_max,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.1444812819975461,0.14474185274079207,-0.3162708160015997,ist
+Q1 A vs B,single_arm,diag_ks_mean,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.02720884569653415,0.027518579068894652,-3.019110408233738,ist
+Q1 A vs B,single_arm_nt50,diag_vr_logmean,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.0652269999525584,0.061823194286905546,1.31524854187217,ist
+Q1 A vs B,single_arm_nt50,diag_vr_out,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.01,0.013333333333333332,-1.0,ist
+Q1 A vs B,single_arm_nt50,log_vr_worst,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.3334185822532024,0.332063079772759,0.3915667827070015,ist
+Q1 A vs B,single_arm_nt50,diag_ks_max,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.20875000000000005,0.20845,0.19948126198308433,ist
+Q1 A vs B,single_arm_nt50,diag_ks_mean,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.039046774193548385,0.039422580645161284,-2.0099284835701883,ist
+Q2 B vs w=1,single_arm,diag_vr_logmean,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.04330707493448723,0.10611682093954196,-16.82471039646626,ist
+Q2 B vs w=1,single_arm,diag_vr_out,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.0,0.0,,ist
+Q2 B vs w=1,single_arm,log_vr_worst,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.22201942885452006,0.3054262315760381,-9.565044901958453,ist
+Q2 B vs w=1,single_arm,diag_ks_max,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.14474185274079207,0.1427101150079463,1.176537614469585,ist
+Q2 B vs w=1,single_arm,diag_ks_mean,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.027518579068894652,0.02646464239544182,4.550189707682411,ist
+Q2 B vs w=1,single_arm_nt50,diag_vr_logmean,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.061823194286905546,0.1151095722919029,-9.629583509977003,ist
+Q2 B vs w=1,single_arm_nt50,diag_vr_out,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.013333333333333332,0.013333333333333332,,ist
+Q2 B vs w=1,single_arm_nt50,log_vr_worst,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.332063079772759,0.40045689680831614,-5.664110060452193,ist
+Q2 B vs w=1,single_arm_nt50,diag_ks_max,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.20845,0.20499999999999996,1.2971192394155369,ist
+Q2 B vs w=1,single_arm_nt50,diag_ks_mean,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,100,0.039422580645161284,0.03888064516129032,1.5712548777887354,ist
+Q2 B vs FedDSM,single_arm,diag_vr_logmean,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.04330707493448723,0.15442413754464465,-23.714345831799946,ist
+Q2 B vs FedDSM,single_arm,diag_vr_out,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.0,0.0,,ist
+Q2 B vs FedDSM,single_arm,log_vr_worst,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.22201942885452006,0.4119658828143801,-17.281105200513355,ist
+Q2 B vs FedDSM,single_arm,diag_ks_max,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.14474185274079207,0.09571600146685523,14.849960740763562,ist
+Q2 B vs FedDSM,single_arm,diag_ks_mean,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.027518579068894652,0.016461303724964158,24.553916348716218,ist
+Q2 B vs FedDSM,single_arm_nt50,diag_vr_logmean,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.061823194286905546,0.1723208725663305,-10.760096683075453,ist
+Q2 B vs FedDSM,single_arm_nt50,diag_vr_out,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.013333333333333332,0.026666666666666665,-1.1566494014340896,ist
+Q2 B vs FedDSM,single_arm_nt50,log_vr_worst,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.332063079772759,0.48955369288865436,-7.705201075586761,ist
+Q2 B vs FedDSM,single_arm_nt50,diag_ks_max,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.20845,0.14223333333333335,14.635320319770491,ist
+Q2 B vs FedDSM,single_arm_nt50,diag_ks_mean,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,100,0.039422580645161284,0.026723655913978506,16.75337933138524,ist
+Q3 accuracy A vs B,single_arm,rmse,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.024185217254439416,0.02451918703113461,-0.6106740440054134,ist
+Q3 accuracy A vs B,single_arm_nt50,rmse,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.05045808229996766,0.04828691487955663,1.909583130862905,ist
+Q1 A vs B,all,diag_vr_logmean,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.08115116337337515,0.0810831607856623,0.2140065621202199,acic
+Q1 A vs B,all,diag_vr_out,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.02830350227379858,0.02848532045561676,-0.6906410163166898,acic
+Q1 A vs B,all,log_vr_worst,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.9171332493896395,0.91681132163716,0.09600655467017642,acic
+Q1 A vs B,all,diag_ks_max,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.1190468848475653,0.11912847482977139,-0.6391243926989796,acic
+Q1 A vs B,all,diag_ks_mean,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.0198179556193724,0.01978448598268301,2.1497410058053306,acic
+Q2 B vs w=1,all,diag_vr_logmean,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,1540,0.0810831607856623,0.12094433576951712,-25.818147384365716,acic
+Q2 B vs w=1,all,diag_vr_out,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,1540,0.02848532045561676,0.0341587449649618,-7.366276812764974,acic
+Q2 B vs w=1,all,log_vr_worst,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,1540,0.91681132163716,0.9550437449465639,-6.330587428801954,acic
+Q2 B vs w=1,all,diag_ks_max,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,1540,0.11912847482977139,0.13299753550456647,-10.457144985204936,acic
+Q2 B vs w=1,all,diag_ks_mean,fgms_sel/FedGM-BA@binned_t,fgms_sel/FedMaha-BA@binned_t,1540,0.01978448598268301,0.022113053748082822,-23.946161094215782,acic
+Q2 B vs FedDSM,all,diag_vr_logmean,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,1540,0.0810831607856623,0.020012406556596335,21.60019794305925,acic
+Q2 B vs FedDSM,all,diag_vr_out,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,1540,0.02848532045561676,0.0014675324675324677,14.804824634082273,acic
+Q2 B vs FedDSM,all,log_vr_worst,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,1540,0.91681132163716,0.4429425178769764,20.65743009411049,acic
+Q2 B vs FedDSM,all,diag_ks_max,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,1540,0.11912847482977139,0.06402894486582499,16.882078539711053,acic
+Q2 B vs FedDSM,all,diag_ks_mean,fgms_sel/FedGM-BA@binned_t,dsm_bt/FedDSM,1540,0.01978448598268301,0.010647766632754265,19.171219657536266,acic
+Q3 accuracy A vs B,all,rmse,fgms_sel_dm/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.20282765211559253,0.20236387797811514,0.4146680133773665,acic
+Part III T vs B,all,rmse,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.20479926883849142,0.20236387797811514,2.544443068289431,acic
+Part III T vs B,all,diag_vr_logmean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.08198802638309026,0.0810831607856623,2.542131342550833,acic
+Part III T vs B,all,diag_vr_out,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.0284596114707241,0.02848532045561676,-0.0955030634830426,acic
+Part III T vs B,all,log_vr_worst,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.9176890063693802,0.91681132163716,0.261304574607737,acic
+Part III T vs B,all,diag_ks_max,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.11915704466611249,0.11912847482977139,0.20713896807689333,acic
+Part III T vs B,all,diag_ks_mean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,0.019827025712772117,0.01978448598268301,2.586628321714273,acic
+Part III T vs B,all,log_evals,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,1540,8.432797426588994,8.429420756028613,0.2525024587289614,acic
+Part III T vs B,single_arm,rmse,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.024114630475719035,0.02451918703113461,-0.8040710014071222,ist
+Part III T vs B,single_arm,diag_vr_logmean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.046517589020941975,0.04330707493448723,3.1415572298070833,ist
+Part III T vs B,single_arm,diag_vr_out,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.0,0.0,,ist
+Part III T vs B,single_arm,log_vr_worst,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.22617790628660386,0.22201942885452006,2.0085244147454286,ist
+Part III T vs B,single_arm,diag_ks_max,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.14529334720347772,0.14474185274079207,0.6003099790739531,ist
+Part III T vs B,single_arm,diag_ks_mean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.027275815211523266,0.027518579068894652,-2.10204966760617,ist
+Part III T vs B,single_arm,log_evals,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,8.352632885394334,8.37458999575297,-0.4442273306917266,ist
+Part III T vs B,single_arm_nt50,rmse,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.05179634241604204,0.04828691487955663,1.7786652027596153,ist
+Part III T vs B,single_arm_nt50,diag_vr_logmean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.06504849919767333,0.061823194286905546,1.1660747932218563,ist
+Part III T vs B,single_arm_nt50,diag_vr_out,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.013333333333333332,0.013333333333333332,,ist
+Part III T vs B,single_arm_nt50,log_vr_worst,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.33068423636403466,0.332063079772759,-0.3854530451407605,ist
+Part III T vs B,single_arm_nt50,diag_ks_max,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.20870000000000005,0.20845,0.16801564145687858,ist
+Part III T vs B,single_arm_nt50,diag_ks_mean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.038958064516129036,0.039422580645161284,-2.1566597640454632,ist
+Part III T vs B,single_arm_nt50,log_evals,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,8.044905492568912,8.098506091211803,-0.9402728548314325,ist
+Part III T vs B,IHDP_ATT,rmse,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.4420598395209424,0.5421347982931376,-1.4387659761520912,ihdp
+Part III T vs B,IHDP_ATT,diag_vr_logmean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,-0.036108972021903885,,,ihdp
+Part III T vs B,IHDP_ATT,diag_vr_out,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.006666666666666666,,,ihdp
+Part III T vs B,IHDP_ATT,log_vr_worst,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.34903594305588453,,,ihdp
+Part III T vs B,IHDP_ATT,diag_ks_max,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.1761690647482014,,,ihdp
+Part III T vs B,IHDP_ATT,diag_ks_mean,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,0.04648561151079136,,,ihdp
+Part III T vs B,IHDP_ATT,log_evals,fgms_td/FedGM-BA@binned_t,fgms_sel/FedGM-BA@binned_t,100,8.249418060346239,8.179180377810214,1.4638254654260212,ihdp

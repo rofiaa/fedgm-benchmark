@@ -62,7 +62,10 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from src.estimators.balance import smd
+from src.estimators.balance import match_diagnostics, smd
+from src.estimators.prognostic import basis as _basis, fed_quad, fold_labels  # noqa: F401  (moved 2026-11-21; re-exported for callers)
+from src.estimators.prognostic_private import PRIVATE_MODELS, control_score_private
+from src.estimators.propensity import fed_logistic_newton  # noqa: F401  (moved 2026-11-21)
 from src.r_env import ensure_r_home
 
 ESTIMANDS = ("FedDSM", "FedDSM-noBA", "FedAIPW-quad")
@@ -87,7 +90,9 @@ def estimate_multi(df, estimands=ESTIMANDS, target="ATE", ps="x", M=4, folds=5,
         model (default: those with more than two distinct values).
     interactions: "auto" (products while the basis has <= n_arm / 2 columns), True or
         False.
-    score: "ols" (least squares, the prespecified model), "tuned" or "binned" (fed_tuned);
+    score: "ols" (least squares, the prespecified model), "tuned" or "binned" (fed_tuned),
+        or "quad_ridge" / "binned_t" (prognostic_private at L1; ATT only;
+        docs/prognostic_privacy.md);
         with the last two, `interactions` is ignored and extras gain score_basis_{arm},
         score_lambda_{arm}.
     seed: fold assignment (np.random.SeedSequence(seed)); for ps="khellaf" also
@@ -105,8 +110,11 @@ def estimate_multi(df, estimands=ESTIMANDS, target="ATE", ps="x", M=4, folds=5,
         raise ValueError("target must be 'ATE' or 'ATT'")
     if ps not in PS_MODELS:
         raise ValueError(f"ps must be one of {PS_MODELS}")
-    if score not in ("ols", "tuned", "binned"):
-        raise ValueError("score must be 'ols', 'tuned' or 'binned'")
+    if score not in ("ols", "tuned", "binned") + PRIVATE_MODELS:
+        raise ValueError(f"score must be 'ols', 'tuned', 'binned' or one of {PRIVATE_MODELS}")
+    if score in PRIVATE_MODELS and (target != "ATT" or ps == "site"):
+        raise ValueError("the private scores are for the ATT with ps='x' or 'khellaf' "
+                         "(controls only; treated rows public)")
     start = time.perf_counter()
     x_cols = sorted((c for c in df.columns if c[0] == "X" and c[1:].isdigit()),
                     key=lambda c: int(c[1:]))
@@ -160,6 +168,11 @@ def estimate_multi(df, estimands=ESTIMANDS, target="ATE", ps="x", M=4, folds=5,
     edges = None
     extras["ps_iterations"] = iters
     for arm in ((0,) if target == "ATT" else (0, 1)):
+        if score in PRIVATE_MODELS:          # docs/prognostic_privacy.md, phase 2
+            mu[arm], info = control_score_private(Xa, Ya, Wa, Ha, int(fold_seed[arm]),
+                                                  score, level="L1", folds=folds)
+            extras[f"n_basis_{arm}"], extras[f"score_lambda_{arm}"] = info["p"], info["lam"]
+            continue
         if score in ("tuned", "binned"):
             Dm = D if ps == "site" else None
             m_ = 0 if Dm is None else Dm.shape[1]
@@ -199,6 +212,7 @@ def estimate_multi(df, estimands=ESTIMANDS, target="ATE", ps="x", M=4, folds=5,
         bal = smd(pd.DataFrame(conf), Wa, unit_w).abs()
         w_full = np.zeros(len(W))
         w_full[active] = unit_w
+        diag = match_diagnostics(df[x_cols], W, w_full)
         for name, key in (("FedDSM", "quad"), ("FedDSM-noBA", "none")):
             if name in estimands:
                 results[name] = dict(tau=float(taus[key]),
@@ -206,7 +220,7 @@ def estimate_multi(df, estimands=ESTIMANDS, target="ATE", ps="x", M=4, folds=5,
                                      se_method=_SE_METHOD_IF, max_smd=float(bal.max()),
                                      unit_weights=pd.Series(w_full, index=df.index,
                                                             name="w_match"),
-                                     **_balance_extras(bal, Xa.shape[1], ps), **extras)
+                                     **_balance_extras(bal, Xa.shape[1], ps), **diag, **extras)
     if "FedAIPW-quad" in estimands:
         if target == "ATT":
             from src.estimators.fed_ps import _att_terms
@@ -225,56 +239,6 @@ def estimate_multi(df, estimands=ESTIMANDS, target="ATE", ps="x", M=4, folds=5,
         r["runtime"] = runtime
         r["runtime_shared_by"] = list(estimands)
     return results
-
-
-def fed_logistic_newton(Xd, W, H, tol=1e-10, max_iter=100):
-    """Logistic MLE of W on [Xd, 1] from per-site gradient / Hessian sums (distributed
-    Newton-Raphson with step halving on the summed log-likelihood). Returns (linear
-    predictor for every row, iterations)."""
-    Xi = np.column_stack([Xd, np.ones(len(Xd))])
-    sites = np.unique(H)
-
-    def loglik(b):
-        z = Xi @ b
-        return float(np.sum(W * z - np.logaddexp(0, z)))
-
-    beta = np.zeros(Xi.shape[1])
-    ll = loglik(beta)
-    for it in range(1, max_iter + 1):
-        grad, hess = np.zeros_like(beta), np.zeros((len(beta), len(beta)))
-        for k in sites:  # what site k sends
-            r = H == k
-            p = 1 / (1 + np.exp(-Xi[r] @ beta))
-            grad += Xi[r].T @ (W[r] - p)
-            hess += (Xi[r] * (p * (1 - p))[:, None]).T @ Xi[r]
-        step = np.linalg.lstsq(hess, grad, rcond=None)[0]
-        t = 1.0
-        while loglik(beta + t * step) < ll - 1e-12 and t > 1e-8:
-            t /= 2
-        beta = beta + t * step
-        ll = loglik(beta)
-        if np.max(np.abs(t * step)) < tol:
-            break
-    return Xi @ beta, it
-
-
-def fed_quad(B, Y, W, H, arm, seed, folds=5):
-    """Least squares of Y on the basis B among arm-`arm` units from summed per-site,
-    per-fold sufficient statistics (B'B, B'Y), cross-fitted with site-wise folds.
-    Returns (predictions for every row, fold labels; -1 for the other arm)."""
-    n, p = B.shape
-    fold = fold_labels(W, H, arm, seed, folds)
-    G, g = np.zeros((folds, p, p)), np.zeros((folds, p))
-    for k in np.unique(H):  # what site k sends: its per-fold B'B and B'Y
-        for f in range(folds):
-            r = (H == k) & (fold == f)
-            G[f] += B[r].T @ B[r]
-            g[f] += B[r].T @ Y[r]
-    pred = B @ np.linalg.lstsq(G.sum(0), g.sum(0), rcond=None)[0]
-    for f in range(folds):
-        beta = np.linalg.lstsq(G.sum(0) - G[f], g.sum(0) - g[f], rcond=None)[0]
-        pred[fold == f] = B[fold == f] @ beta
-    return pred, fold
 
 
 def _bin_edges(C, bins=_N_BINS):
@@ -361,30 +325,6 @@ def fed_tuned(B, Y, W, H, arm, seed, blocks, folds=5, lams=SCORE_LAMBDAS):
     n_arm = int(Gt[-1, -1])
     return pred, fold, dict(basis=best["name"], **{"lambda": float(lams[j])},
                             heldout_mse=best["err"] / n_arm)
-
-
-def fold_labels(W, H, arm, seed, folds=5):
-    """Cross-fitting folds: each site splits its arm-`arm` units into `folds` folds
-    (site order, one RNG); -1 for the other arm. These (site, arm, fold) cells are
-    what fed_quad's per-site sufficient statistics are computed over."""
-    rng = np.random.default_rng(seed)
-    fold = np.full(len(W), -1)
-    for k in np.unique(H):
-        rows = np.flatnonzero((W == arm) & (H == k))
-        fold[rows] = rng.permutation(len(rows)) % folds
-    return fold
-
-
-def _basis(X, quad, D=None, interactions=True):
-    C = X[:, quad]
-    d = C.shape[1]
-    cols = [X, C**2]
-    if interactions:
-        cols += [C[:, [i]] * C[:, [j]] for i in range(d) for j in range(i + 1, d)]
-    if D is not None:
-        cols.append(D)
-    cols.append(np.ones((len(X), 1)))
-    return np.column_stack(cols)
 
 
 def _match(lp, mu, W, Y, H, target, M, return_terms=False):

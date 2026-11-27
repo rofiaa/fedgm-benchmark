@@ -71,6 +71,7 @@ def population(data_dir=DATA_DIR):
     x["country"] = raw.COUNTRY.to_numpy()
     x["H"] = raw.COUNTRY.map({c: k for k, c in enumerate(keep)}).to_numpy()
     x["Y0"] = (raw.FDEAD == "Y").astype(int).to_numpy()
+    x["TD"] = raw.TD.astype(float).to_numpy()  # days to death or censoring (with_time)
     x["W_asp"] = (raw.RXASP == "Y").astype(int).to_numpy()  # real randomised arm (load_rct only)
     return x
 
@@ -128,8 +129,18 @@ def effect_probs(X, data_dir=DATA_DIR):
     return q, r
 
 
-def load(rep, scenario, target="ATE", n=N_SUB, data_dir=DATA_DIR, n_treated=None):
+def load(rep, scenario, target="ATE", n=N_SUB, data_dir=DATA_DIR, n_treated=None,
+         with_time=False, with_truth=False):
     """Replication `rep` of `scenario` (SCENARIOS) as X1..X31, H, W, Y.
+
+    with_time: add T0, the days to death or censoring (IST's TD) behind the real outcome
+    Y(0) = FDEAD, for the controls only (NaN for the treated, whose Y(0) is not
+    observed). Y(0) = 1 means death by the 6-month follow-up, so (T0, Y) is a survival
+    outcome for the controls (for a Cox prognostic score). The rest of the frame is
+    unchanged (no extra random draws).
+
+    with_truth: attach the real untreated outcome Y(0) of every row (treated included)
+    as df.attrs["y0"] (array), for scoring prognostic models (docs/prognostic_privacy.md).
 
     n_treated: keep only this many randomly chosen treated (all controls kept; a
     separate random stream, so the rest of the replication is unchanged) and recompute
@@ -145,6 +156,7 @@ def load(rep, scenario, target="ATE", n=N_SUB, data_dir=DATA_DIR, n_treated=None
     rng = np.random.default_rng(np.random.SeedSequence([int(rep), _SCEN_ID[scenario], 1995]))
     sub = pop.iloc[np.sort(rng.choice(len(pop), size=n, replace=False))].reset_index(drop=True)
     X, H, Y0 = sub[COVARIATES], sub["H"].to_numpy(), sub["Y0"].to_numpy()
+    TD = sub["TD"].to_numpy()
 
     e = propensity(X, H, scenario, data_dir)
     W = (rng.random(n) < e).astype(int)
@@ -160,18 +172,22 @@ def load(rep, scenario, target="ATE", n=N_SUB, data_dir=DATA_DIR, n_treated=None
             np.random.SeedSequence([int(rep), _SCEN_ID[scenario], 1995, int(n_treated)]))
         keep = np.sort(np.concatenate([np.flatnonzero(W == 0),
                                        rng_t.choice(treated, n_treated, replace=False)]))
-        X, H, Y0, Y1, W, tau_i = (X.iloc[keep].reset_index(drop=True), H[keep], Y0[keep],
-                                  Y1[keep], W[keep], tau_i[keep])
+        X, H, Y0, Y1, W, tau_i, TD = (X.iloc[keep].reset_index(drop=True), H[keep],
+                                      Y0[keep], Y1[keep], W[keep], tau_i[keep], TD[keep])
 
     df = pd.DataFrame(X.to_numpy(float), columns=[f"X{i}" for i in range(1, len(COVARIATES) + 1)])
     df["H"] = np.where(W == 1, int(pop.H.max()) + 1, H) if design == "single_arm" else H
     df["W"] = W
     df["Y"] = np.where(W == 1, Y1, Y0).astype(float)
+    if with_time:
+        df["T0"] = np.where(W == 0, TD, np.nan)
     df.attrs["ate_true"] = float(tau_i.mean())
     df.attrs["att_true"] = float(tau_i[W == 1].mean())
     df.attrs["tau_true"] = df.attrs[f"{target.lower()}_true"]
     df.attrs["scenario"] = scenario
     df.attrs["design"] = design
+    if with_truth:
+        df.attrs["y0"] = np.asarray(Y0, float)
     return df
 
 

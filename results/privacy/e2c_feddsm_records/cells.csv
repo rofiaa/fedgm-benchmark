@@ -1,0 +1,5 @@
+size_band,cells,patients,solved_share,members_exact_share,members_unique_share,outcomes_exact_share_of_patients,median_member_seconds
+<= 38 (basis size),150,3558,1.0,1.0,1.0,1.0,0.19242102051794063
+39-80,25,1556,1.0,1.0,1.0,1.0,3.967627292004181
+81-150,10,1190,0.5,0.5,0.4,0.49747899159663866,846.9363880215096
+> 150,10,2303,0.0,0.0,0.0,0.0,900.6031686665083

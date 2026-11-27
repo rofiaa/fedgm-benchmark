@@ -57,7 +57,36 @@ audited.
 
 **Addition if score="binned" or clipping is adopted (docs/findings.md N13):** pooled
 deciles of each continuous covariate (the bin edges), and each arm's minimum and maximum
-outcome (for clipping), which are individual patients' values. Not yet audited.
+outcome (for clipping), which are individual patients' values.
+
+**Audit of the binned score (2026-11-22, ACIC rep 0): a new exact disclosure, D8.**
+- **How:** B′Y and the main-effect rows of B′B contain, for each threshold column
+  1{x_j > edge}, the sums of Y and of every covariate over the patients above it.
+  Subtracting adjacent thresholds gives those sums over one decile bin of one covariate
+  within a (site, fold) cell.
+- **Who:** a control alone in such a bin has its full record (all 79 covariates and
+  its outcome) revealed. Two in a bin give the difference (as D1).
+- **Verified:** setting 42: 124 one-patient bins, all reconstructed from the sums
+  alone, max error 5e-14. The default basis has no such disclosure on ACIC (smallest
+  cell 73; D1).
+- **How many** (controls, per site and fold):
+
+  | Setting | Controls | Alone in a bin | In a bin of ≤ 2 |
+  |---|---|---|---|
+  | 1 | 3,944 | 0.9% | 2.8% |
+  | 28 | 2,998 | 1.5% | 6.1% |
+  | 42 | 1,604 | 7.2% | 25% |
+  | 70 | 1,665 | 7.3% | 24% |
+
+  Sites are assigned from three continuous covariates on ACIC, which makes site-level
+  bins of those covariates small.
+- **With secure aggregation over sites** (only per-fold totals released), the same
+  attack still isolates 0–0.2% of controls (bins of ≤ 2: 0–0.5%). That is not zero, so
+  a minimum bin size, coarser public cut points or noise would be needed too.
+- **The bin edges** are pooled deciles, i.e. individual patients' values; they need a
+  secure or approximate (e.g. DP) quantile protocol.
+- Any method that uses this score shares the same sums. That includes Fed-GenMatch
+  with a binned bias adjustment.
 
 ## 4. What v0 discloses (audit results)
 

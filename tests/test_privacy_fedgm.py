@@ -74,3 +74,29 @@ def test_metrics_perfect_and_baseline():
     m = fa.recovery_metrics(X.copy(), X, mu, sd, np.array([0, 0, 1, 1], bool), site)
     assert m["exact_share"] == 1 and m["reid_share"] == 1 and m["binary_acc"] == 1
     assert m["reid_baseline"] == pytest.approx(2 / 50)
+
+
+def test_o1_minimum_distances_reveal_shared_nearest_controls():
+    """O1 attack: blind piece recovery is exact, and a control that is nearest to two
+    treated units is reconstructed exactly from the minimum distances alone."""
+    rng = np.random.default_rng(3)
+    p, nt = 3, 12
+    Xt, Xc = rng.normal(size=(nt, p)), rng.normal(size=(40, p))
+    site = np.repeat([0, 1], 20)
+    S = np.eye(p)
+    ws = [10 ** rng.uniform(-1, 1, p) for _ in range(400)]
+    delta2, arg = fa.o1_messages(Xt, Xc, site, ws)
+    Wm, nbrs = np.array(ws), fa.log_w_neighbours(ws, p + 3)
+    zt, mags, true_c = [], [], []
+    for k in (0, 1):
+        for i in range(nt):
+            for d, ok in fa.recover_pieces(delta2[:, k, i], Wm, nbrs, rng):
+                c = np.unique(arg[ok, k, i])
+                assert len(c) == 1                                # one control per piece
+                assert np.allclose(d, (Xt[i] - Xc[c[0]]) ** 2, atol=1e-8)
+                zt.append(Xt[i]), mags.append(np.sqrt(d)), true_c.append(c[0])
+    groups, zs = fa.link_pieces(np.array(zt), np.array(mags))
+    assert groups
+    for g, z in zip(groups, zs):
+        c = {true_c[i] for i in g}
+        assert len(c) == 1 and np.allclose(z, Xc[c.pop()] @ S, atol=1e-6)

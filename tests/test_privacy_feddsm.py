@@ -42,3 +42,20 @@ def test_feature_maps_sum_to_the_released_sums():
     assert np.allclose(phi2[:len(iq[0]) - 1], (B.T @ B)[iq][:-1])
     assert np.allclose(phi2[len(iq[0]) - 1:], B.T @ df.Y.to_numpy()[cell])
     assert mia.features(XY[:3], fa.ps_features(R["beta"])).shape[0] == 3
+
+
+def test_cell_sums_reveal_members_and_outcomes():
+    """A small cell's B'B picks its members out of the population, and B'Y then gives
+    each member's binary outcome."""
+    from src.estimators import feddsm
+    rng = np.random.default_rng(5)
+    N, p = 150, 6
+    X = np.column_stack([rng.integers(40, 90, N), rng.integers(100, 200, N),
+                         rng.integers(0, 2, (N, p - 2))]).astype(float)
+    y = rng.integers(0, 2, N).astype(float)
+    B = feddsm._basis(X, [0, 1], None, interactions=True)
+    members = np.sort(rng.choice(N, 12, replace=False))
+    z, status, _ = fa.cell_membership(B, B[members].T @ B[members], time_limit=60)
+    assert status == 0 and np.array_equal(np.flatnonzero(z), members)
+    y_hat, status, _ = fa.cell_outcomes(B[members], B[members].T @ y[members], time_limit=60)
+    assert status == 0 and np.array_equal(y_hat.astype(float), y[members])
