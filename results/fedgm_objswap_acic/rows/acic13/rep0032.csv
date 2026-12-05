@@ -1,0 +1,85 @@
+scenario,rep,data_seed,config_id,config_seed,tau_true,cfg_objective,cfg_lasso_weights,cfg_select,cfg_rule,cfg_prognostic,cfg_empty,cfg_target,cfg_sigma,cfg_smd_den,cfg_m,estimator,config_runtime,error,traceback,tau,se,max_smd
+acic13,32,1815029702,ob_max,1016989042,3.3000672561497097,max_smd,True,outcome,1se,False,all,ATT,pooled_diag,pooled,4,FedGM,0.7262868019752204,"ValueError: could not broadcast input array from shape (3,) into shape (4,)","Traceback (most recent call last):
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 157, in run_rep
+    results = config.run(df, c_seed, rep)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 83, in run
+    return estimate_multi(df, estimands, seed=seed, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/configs/prog_e2e_common.py"", line 35, in run
+    return f(df, estimands, seed=_dataset_seed(df), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (3,) into shape (4,)
+",,,
+acic13,32,1815029702,ob_max,1016989042,3.3000672561497097,max_smd,True,outcome,1se,False,all,ATT,pooled_diag,pooled,4,FedMaha,0.7262868019752204,"ValueError: could not broadcast input array from shape (3,) into shape (4,)","Traceback (most recent call last):
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 157, in run_rep
+    results = config.run(df, c_seed, rep)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 83, in run
+    return estimate_multi(df, estimands, seed=seed, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/configs/prog_e2e_common.py"", line 35, in run
+    return f(df, estimands, seed=_dataset_seed(df), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (3,) into shape (4,)
+",,,
+acic13,32,1815029702,ob_max,1016989042,3.3000672561497097,max_smd,True,outcome,1se,False,all,ATT,pooled_diag,pooled,4,FedLW,0.7262868019752204,"ValueError: could not broadcast input array from shape (3,) into shape (4,)","Traceback (most recent call last):
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 157, in run_rep
+    results = config.run(df, c_seed, rep)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 83, in run
+    return estimate_multi(df, estimands, seed=seed, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/configs/prog_e2e_common.py"", line 35, in run
+    return f(df, estimands, seed=_dataset_seed(df), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (3,) into shape (4,)
+",,,
+acic13,32,1815029702,ob_mean,513943040,3.3000672561497097,mean_smd,False,outcome,1se,False,all,ATT,pooled_diag,pooled,4,FedGM,0.520730109885335,"ValueError: could not broadcast input array from shape (3,) into shape (4,)","Traceback (most recent call last):
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 157, in run_rep
+    results = config.run(df, c_seed, rep)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 83, in run
+    return estimate_multi(df, estimands, seed=seed, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/configs/prog_e2e_common.py"", line 35, in run
+    return f(df, estimands, seed=_dataset_seed(df), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (3,) into shape (4,)
+",,,
+acic13,32,1815029702,ob_wsmd,3651094809,3.3000672561497097,wsmd,False,outcome,1se,False,all,ATT,pooled_diag,pooled,4,FedGM,0.42317433189600706,"ValueError: could not broadcast input array from shape (6,) into shape (4,)","Traceback (most recent call last):
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 157, in run_rep
+    results = config.run(df, c_seed, rep)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 83, in run
+    return estimate_multi(df, estimands, seed=seed, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/configs/prog_e2e_common.py"", line 35, in run
+    return f(df, estimands, seed=_dataset_seed(df), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (6,) into shape (4,)
+",,,
+acic13,32,1815029702,ob_w1,560110909,3.3000672561497097,w1_binned,False,outcome,1se,False,all,ATT,pooled_diag,pooled,4,FedGM,0.3970313062891364,"ValueError: could not broadcast input array from shape (0,) into shape (4,)","Traceback (most recent call last):
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 157, in run_rep
+    results = config.run(df, c_seed, rep)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 83, in run
+    return estimate_multi(df, estimands, seed=seed, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/configs/prog_e2e_common.py"", line 35, in run
+    return f(df, estimands, seed=_dataset_seed(df), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (0,) into shape (4,)
+",,,
+acic13,32,1815029702,ob_mmd,1113564610,3.3000672561497097,mmd_rff,False,outcome,1se,False,all,ATT,pooled_diag,pooled,4,FedGM,0.3678180226124823,"ValueError: could not broadcast input array from shape (3,) into shape (4,)","Traceback (most recent call last):
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 157, in run_rep
+    results = config.run(df, c_seed, rep)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/harness.py"", line 83, in run
+    return estimate_multi(df, estimands, seed=seed, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/rofiaa/fedgm-benchmark/experiments/configs/prog_e2e_common.py"", line 35, in run
+    return f(df, estimands, seed=_dataset_seed(df), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (3,) into shape (4,)
+",,,

@@ -125,3 +125,23 @@ def test_private_scores_in_feddsm_and_fedgm():
         raise AssertionError("ATE with a private score must fail")
     except ValueError:
         pass
+
+
+def test_tight_sensitivity_bounds_one_controls_released_change():
+    """The released vector is (upper triangle of F'F, F'y, y'y). One control with features
+    in [-1, 1] and |y| <= 1 changes it by at most sqrt((p² + p)/2 + p + 1) in L2, with
+    equality at f in {-1, 1}^p, |y| = 1; the conservative bound is larger."""
+    import numpy as np
+    rng = np.random.default_rng(0)
+    p = 7
+    iu = np.triu_indices(p)
+
+    def change(f, y):
+        return np.sqrt(np.sum(np.outer(f, f)[iu] ** 2) + np.sum((f * y) ** 2) + y ** 4)
+
+    tight = np.sqrt((p ** 2 + p) / 2 + p + 1)
+    for _ in range(200):
+        f, y = rng.uniform(-1, 1, p), rng.uniform(-1, 1)
+        assert change(f, y) <= tight + 1e-12
+    assert np.isclose(change(np.sign(rng.normal(size=p)), 1.0), tight)
+    assert np.sqrt(p ** 2 + p + 1) > tight

@@ -92,3 +92,103 @@ round count). Rows: `results/fedgm_select_fix` (Part 1: `results/fedgm_select`).
 - Part 1: `docs/findings_fedgm.md` G3 (no arm differs from the baseline at |z| > 2).
 - Part 2: G4 (balance improves, RMSE does not; the search runs ≈ 1.8× longer). Summary script: `experiments/compare_fedgm_select.py` →
   `results/fedgm_select{,_fix}/paired.csv`.
+
+## Part III (fixed 2026-11-27, before its run): selection on the treated outcomes
+
+**Why.** The outcome LASSO among the controls releases summed cross-products of all
+covariates and the outcome over the controls, the kind of release that DP could not
+protect (docs/prognostic_privacy.md, N22) and that no protection covers today. Under the
+single-arm assumption the treated rows are shareable, so a LASSO of Y on X among the
+**treated** costs no privacy. It targets Y(1)'s predictors, not Y(0)'s; they overlap when
+the effect is not driven by other covariates.
+
+**Arms** (equal weights, no search; only the selection changes; same dataset seed):
+- `sel_c`: strict outcome LASSO among the controls (1-SE), all-X fallback (= `fgm_sel`);
+- `sel_t`: the same LASSO among the treated (`select="outcome_treated"`), all-X fallback.
+- `sel_t_min`: the treated LASSO with the minimum-CV-loss penalty (added after a
+  3-dataset IHDP smoke test, before the full run: with 139 treated the 1-SE treated
+  LASSO selected nothing on all three, so `sel_t` fell back to all covariates).
+  Secondary; the reading rule applies to `sel_t` and `sel_t_min` separately.
+
+Both: pooled diagonal normaliser, 4 matches with replacement, bias adjustment with
+`binned_t`; estimand `FedMaha-BA@binned_t` (primary). Both arms in one run, so they
+pair on the same machine.
+
+**Data.** ACIC reps 30–49 (1,540), IST reps 350–449 (both cohorts), IHDP reps 0–99.
+
+**Reading rule.** ACIC: log RMSE ratio over the 77 settings; IST, IHDP: paired squared
+errors. Treated-outcome selection is adopted (it removes a release) if it is not worse
+than control selection on any family (z ≤ 2) and the ACIC RMSE ratio is ≤ 1.02.
+Otherwise report the accuracy cost of removing the release. Also: number selected,
+overlap of the two sets (Jaccard), share of datasets with an empty selection.
+
+Configs `experiments/configs/fedgm_seltreated_<fam>.py`; out `results/fedgm_seltreated_<fam>`.
+
+### Part III results (2026-11-27; ACIC 1,540, IST 200, IHDP 100 datasets, all local)
+
+RMSE of `FedMaha-BA@binned_t`; z > 0 = the treated selection is worse. "Empty" = the
+treated LASSO selected nothing, so the arm fell back to all covariates.
+
+| Family | sel_c RMSE | sel_t: RMSE, z (ratio) | sel_t_min: RMSE, z (ratio) | Selected (c / t / t_min), median | Empty (t / t_min) |
+|---|---|---|---|---|---|
+| ACIC (77 settings) | 0.213 | 0.227, +1.6 (1.051) | 0.228, +2.1 (1.062) | 8 / 8 / 32 | 6% / 0.3% |
+| IST 235 treated | 0.0239 | 0.0276, +0.7 | 0.0289, **+2.3** | 10 / all (31) / 7 | 92% / 10% |
+| IST 50 treated | 0.0480 | 0.0567, +1.2 | 0.0643, **+2.4** | 11 / all (31) / all (31) | 97% / 60% |
+| IHDP | 0.359 | 0.474, +1.5 | 0.378, +0.2 | 11 / all (25) / 9 | 68% / 16% |
+
+Median Jaccard overlap with the control selection: 0.20–0.36 in every family.
+
+- **Neither arm is adopted.** `sel_t` fails the ACIC limit (ratio 1.051 > 1.02);
+  `sel_t_min` fails it too (1.062, z +2.1) and is worse on both IST cohorts (z > 2).
+- **Cost of removing the control-side release with the best treated arm (`sel_t`): about
+  5% RMSE on ACIC.** On IST and IHDP `sel_t` is not significantly worse, but its point
+  estimates are 15–32% higher, mostly because the treated LASSO selects nothing and the
+  arm falls back to all covariates (92–97% of IST, 68% of IHDP datasets).
+- The two selections share a third of their covariates or less, so the treated outcome's
+  predictors are a poor proxy for the untreated outcome's here.
+- Control selection stays. Its release (control cross-products) remains unprotected
+  (docs/prognostic_privacy.md, DP step 1).
+
+## Part IV (fixed 2026-12-04, before its run): double selection and the outcome-adaptive LASSO in the current pipeline
+
+**Why.** The outcome LASSO can drop a confounder that predicts treatment strongly and the
+outcome weakly. Double selection (union with a treatment LASSO) targets that. It was only
+run on IST, in an earlier pipeline (G3). The outcome-adaptive LASSO was run on ACIC with an
+earlier bias adjustment (G7). Neither was run with `binned_t`.
+
+**Arms** (equal weights, no search; only the selection changes; same dataset seed):
+- `ds_out`: outcome LASSO among the controls, 1-SE (current; the reference);
+- `ds_double`: union of `ds_out`'s LASSO and an L1-logistic LASSO of W on X, both 1-SE;
+- `ds_oal`: the outcome-adaptive LASSO's covariates (Shortreed & Ertefaie 2017).
+
+All: all-X fallback, pooled diagonal normaliser, 4 matches with replacement, `binned_t`.
+
+**Data.** ACIC reps 30–49 (1,540; Narval), IST reps 350–449 (both cohorts) and IHDP reps
+0–99 (local). All arms of a dataset run on the same machine.
+
+**Reading rule.** Primary: RMSE of `FedMaha-BA@binned_t` vs `ds_out` (ACIC: log RMSE ratio
+over the 77 settings; IST, IHDP: paired squared errors). An arm replaces the outcome LASSO
+only if ACIC z < −2 and no family has z > 2: both need more communication (an iterative
+treatment model across sites). 2 arms × 4 scenarios = 8 tests. Secondary: the same without
+the bias adjustment, number selected, max |SMD|.
+
+**Expectations:** double selection keeps many more covariates (including instruments) and is
+no better with the bias adjustment; it may help without it. The outcome-adaptive LASSO ties.
+
+Configs `experiments/configs/fedgm_doublesel_<fam>.py`; out `results/fedgm_doublesel_<fam>`.
+
+### Part IV results (2026-12-04; ACIC 1,540 on Narval; IST 200 and IHDP 100 local)
+
+RMSE of `FedMaha-BA@binned_t`; z > 0 = worse than the outcome LASSO. Selected = median.
+
+| Arm | ACIC (ratio, z) | IST 235 | IST 50 | IHDP | Selected on ACIC |
+|---|---|---|---|---|---|
+| outcome LASSO (current) | 0.2129 | 0.0239 | 0.0480 | 0.359 | 8 |
+| double selection | 0.2226 (1.042, +1.5) | 0.0230 (−0.8) | 0.0510 (+1.3) | 0.367 (+0.3) | 28 |
+| outcome-adaptive LASSO | 0.2240 (1.043, +1.3) | 0.0253 (+1.4) | 0.0498 (+1.0) | 0.409 (+0.7) | 22 |
+
+- **Neither replaces the outcome LASSO** (the rule needs ACIC z < −2).
+- Both balance better (ACIC max |SMD| 0.17 and 0.20 vs 0.23) without being more accurate.
+- Without the bias adjustment both are far worse on ACIC (ratios 1.39 and 1.31, z > 13), against
+  the expectation that double selection might help there: matching on more covariates gives
+  worse matches on the ones that drive the outcome.

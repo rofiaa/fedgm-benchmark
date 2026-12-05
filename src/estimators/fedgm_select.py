@@ -5,6 +5,9 @@ Before the weight search, choose what to match on:
   select = "none"     all covariates (the draft's design)
            "outcome"  covariates with a non-zero coefficient in a cross-validated linear
                       LASSO of Y on X among the controls (outcome side only)
+           "outcome_treated"  the same LASSO among the treated (Y(1) on X): free under
+                      the single-arm assumption (treated rows shareable), no control
+                      release (added 2026-11-27, docs/fedgm_selection.md, Part III)
            "double"   union of the outcome LASSO and a cross-validated L1-logistic
                       LASSO of W on X (double selection: confounders that predict
                       treatment strongly but the outcome weakly are kept)
@@ -39,6 +42,29 @@ Before the weight search, choose what to match on:
   estimands may include fedgm.BA_ESTIMANDS ("FedGM-BA", "FedMaha-BA"): the same matches,
   bias-adjusted by FedDSM's least-squares m̂0 (whatever prog_model is matched on).
   m (matches per treated) and reuse (None = with replacement) pass through to fedgm.
+  calibrate, eb = ("sel", "all")  entropy balancing to the treated means of the selected /
+                      all covariates: of the matched controls ("<base>-EB@s", a calibration
+                      of the matches) or of all controls ("EB@s", no matching), each also
+                      bias-adjusted per ba_models score (docs/fedgm_calibration.md,
+                      `_entropy_rows`; added 2026-12-01).
+  objective           the search's balance objective (fedgm.OBJECTIVES); "wsmd" weights each
+                      matching covariate's |Δmean| by its outcome slope from the selection
+                      LASSO (docs/fedgm_objective_swap.md, added 2026-12-02).
+  lasso_weights=True  adds the no-search estimand "FedLW": distance weights (b_j s_j)^2,
+                      b = the LASSO slopes, s = pooled SDs (equal weights after the all-X
+                      fallback). Both need select="outcome" and matching on X only.
+  Fewer search rounds (docs/fedgm_fewer_rounds.md, added 2026-12-03), with
+  λ = (b_j s_j)^2 divided by its geometric mean (λ = 1 after the all-X fallback):
+  warm_start=True     the "FedGM" GA starts around log10 λ (fedgm ga_init)
+  gamma_grid=[...]    adds "FedGrid": w = λ^γ for each γ, the best by the global objective
+  site_search=True    adds "FedSite": cold-start GA at each control site, best proposal
+                      by the global objective (needs no slopes)
+  Heavy-tailed covariates (docs/fedgm_heavytail.md, added 2026-12-04):
+  x_transform = "ns" | "iqr"  every step uses covariates scaled by the treated distribution:
+                      normal scores, or (x - median) / IQR; binary columns unchanged
+  warm_power          the warm start is λ^warm_power (0.5 = |b_j s_j|, as proposed there)
+  ba_models may include "huber_ridge" (src/estimators/huber_score.py)
+  se=True             adds se_prop, se_pop, se_cond to the "-BA@k" rows (match_se)
 Then fedgm.estimate_multi runs unchanged on those variables (draft normaliser S_t of the
 matching variables, max |SMD| objective over them, GA). max_smd is over all covariates.
 
@@ -64,19 +90,102 @@ import numpy as np
 import pandas as pd
 
 from src.estimators import fedgm
+from src.estimators.balance import match_diagnostics, max_abs_smd
+from src.estimators.entropy_balance import eb_weights
+from src.estimators.huber_score import huber_score
+from src.estimators.match_se import att_standard_errors
 from src.estimators.prognostic import (PROG_MODELS, control_score, lasso_select,
                                        penalized_control_score)
 from src.estimators.prognostic_private import PRIVATE_MODELS, control_score_private
 from src.estimators.propensity import (clipped_logit, fed_logistic_newton,
                                        OAL_EXPONENTS, outcome_adaptive_lasso, rqda_logit)
 
-SELECTIONS = ("none", "outcome", "double", "oal")
+SELECTIONS = ("none", "outcome", "double", "oal", "outcome_treated")
 PS_MODELS = ("none", "logistic", "rqda", "oal")
+EB_COVARIATES = ("sel", "all")
+
+
+def treated_scaling(X, W, kind):
+    """Columns scaled by the treated distribution (shareable); binary columns unchanged."""
+    from scipy.stats import norm
+    out, t = X.copy(), W == 1
+    n = int(t.sum())
+    for j in range(X.shape[1]):
+        x = X[:, j]
+        if len(np.unique(x)) <= 2:
+            continue
+        s = np.sort(x[t])
+        if kind == "ns":
+            u = (np.searchsorted(s, x, "left") + np.searchsorted(s, x, "right")) / (2 * n)
+            out[:, j] = norm.ppf(np.clip(u, 1 / (2 * n), 1 - 1 / (2 * n)))
+        elif kind == "iqr":
+            q1, q2, q3 = np.quantile(s, [0.25, 0.5, 0.75])
+            width = q3 - q1 if q3 > q1 else (s.std() or 1.0)
+            out[:, j] = (x - q2) / width
+        else:
+            raise ValueError("x_transform must be 'ns' or 'iqr'")
+    return out
+
+
+def _entropy_rows(df, X, W, Y, x_cols, chosen, out, extra_ba, calibrate, eb, bases):
+    """Entropy-balancing estimands (docs/fedgm_calibration.md, added 2026-12-01).
+
+    calibrate "sel"/"all": for each base matching estimand B, the matched controls (base
+      weights = match multiplicities) entropy-balanced to the treated means of the
+      selected / all covariates -> "B-EB@s", and "B-EB-BA@s@k" per ba_models score k;
+    eb "sel"/"all": all controls (uniform base) entropy-balanced the same way, no
+      matching -> "EB@s", "EB-BA@s@k".
+    τ̂ = mean_t(Y − m̂0) − Σ_c w_c (Y_c − m̂0_c), Σ_c w_c = 1 (without m̂0 for the plain
+    estimands). Rows inherit the base row's extras (selection, runtime of matching for
+    calibration) and add eb_converged, eb_feasible, eb_iterations, eb_max_imbalance,
+    eb_n_cols, ctrl_n_eff (1 / Σ w_c²)."""
+    c, t = W == 0, W == 1
+    cols = {"sel": list(chosen), "all": list(range(X.shape[1]))}
+    xt = X[t].mean(0)
+    rows = {}
+
+    def emit(name, base_row, w_c, info, runtime):
+        uw = np.zeros(len(W))
+        uw[t] = 1.0
+        uw[c] = w_c * t.sum()
+        common = dict(se=float("nan"), se_method="none",
+                      max_smd=max_abs_smd(df[x_cols], W, uw), runtime=runtime,
+                      eb_converged=info["converged"], eb_feasible=info["feasible"],
+                      eb_iterations=info["iterations"], eb_max_imbalance=info["max_imbalance"],
+                      eb_n_cols=info["n_cols"], ctrl_n_eff=info["n_eff"],
+                      unit_weights=pd.Series(uw, index=df.index, name="w_eb"),
+                      **match_diagnostics(df[x_cols], W, uw))
+        rows[name] = dict(base_row, tau=float(Y[t].mean() - w_c @ Y[c]),
+                          bias_adjusted=False, **common)
+        for k, mk in extra_ba.items():
+            tau = float((Y[t] - mk[t]).mean() - w_c @ (Y[c] - mk[c]))
+            rows[name.replace("-EB", "-EB-BA") + f"@{k}" if "-EB" in name else
+                 f"EB-BA@{name.split('@')[1]}@{k}"] = dict(base_row, tau=tau, bias_adjusted=True,
+                                                           ba_model=k, **common)
+
+    for s in calibrate:
+        for b in bases:
+            t1 = time.perf_counter()
+            q = out[b]["unit_weights"].to_numpy()[c]
+            w_c, info = eb_weights(X[c][:, cols[s]], xt[cols[s]], base=q)
+            emit(f"{b}-EB@{s}", out[b], w_c, info,
+                 out[b]["runtime"] + time.perf_counter() - t1)
+    for s in eb:
+        t1 = time.perf_counter()
+        w_c, info = eb_weights(X[c][:, cols[s]], xt[cols[s]])
+        base_row = {k: v for k, v in out[bases[0]].items()
+                    if k not in ("fedgm_w", "objective", "max_smd_bret", "n_distinct_controls",
+                                 "generations", "n_evals")} if bases else {}
+        emit(f"EB@{s}", base_row, w_c, info, time.perf_counter() - t1)
+    return rows
 
 
 def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=True,
                    rule="min", seed=None, target="ATT", ps="none", match_x=True,
-                   prog_model="quad", empty="nan", ba_models=(), **fedgm_cfg):
+                   prog_model="quad", empty="nan", ba_models=(), calibrate=(), eb=(),
+                   objective="max_smd", lasso_weights=False, warm_start=False,
+                   gamma_grid=None, site_search=False, x_transform=None, warm_power=1.0,
+                   se=False, **fedgm_cfg):
     """{estimand: result} as fedgm.estimate_multi, plus extras: select, prognostic,
     rule, ps, match_x, selected (covariate names), n_selected, n_selected_outcome,
     n_selected_treatment, prognostic_basis, selection_runtime (all pre-search work),
@@ -90,12 +199,20 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
         raise ValueError(f"ps must be one of {PS_MODELS}")
     if prog_model not in PROG_MODELS + PRIVATE_MODELS:
         raise ValueError(f"prog_model must be one of {PROG_MODELS + PRIVATE_MODELS}")
+    if set(calibrate) - set(EB_COVARIATES) or set(eb) - set(EB_COVARIATES):
+        raise ValueError(f"calibrate and eb take entries of {EB_COVARIATES}")
+    need_slopes = objective == "wsmd" or lasso_weights or warm_start or gamma_grid is not None
+    if need_slopes and (select != "outcome" or prognostic or ps != "none" or not match_x):
+        raise ValueError("objective='wsmd' and lasso_weights need select='outcome' and "
+                         "match on the selected covariates only")
     t0 = time.perf_counter()
     s_ga, s_fold, s_cv = np.random.SeedSequence(seed).generate_state(3)
     x_cols = sorted((c for c in df if c[0] == "X" and c[1:].isdigit()), key=lambda c: int(c[1:]))
     X = df[x_cols].to_numpy(float)
     W, Y = df["W"].to_numpy(int), df["Y"].to_numpy(float)
     H = df["H"].to_numpy(int) if "H" in df else np.zeros(len(df), int)
+    if x_transform:
+        X = treated_scaling(X, W, x_transform)
 
     sel_y = sel_w = np.arange(len(x_cols))
     more, rounds = {}, 0
@@ -108,9 +225,15 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
         rounds += 1 + oal["fevals"] + len(OAL_EXPONENTS)
     if select == "oal":
         sel_y, sel_w = oal["selected"], np.array([], int)
+    elif select == "outcome_treated":
+        sel_y = lasso_select(X[W == 1], Y[W == 1], "linear", seed=int(s_cv) % 2**31,
+                             rule=rule)
+        sel_w = np.array([], int)
     elif select in ("outcome", "double"):
         sel_y = lasso_select(X[W == 0], Y[W == 0], "linear", seed=int(s_cv) % 2**31,
-                             rule=rule)
+                             rule=rule, return_slopes=need_slopes)
+        if need_slopes:
+            sel_y, slopes = sel_y
         sel_w = (lasso_select(X, W, "logistic", seed=int(s_cv) % 2**31,
                               rule=rule)
                  if select == "double" else np.array([], int))
@@ -119,6 +242,27 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
     if more["selection_empty"] and empty == "all":   # G7: fall back to all covariates
         chosen = list(range(len(x_cols)))
     t_select = time.perf_counter() - t0
+    if need_slopes:      # docs/fedgm_objective_swap.md: outcome slopes of the matching variables
+        s_pool = fedgm.pooled_sd(X[W == 1][:, chosen], X[W == 0][:, chosen])
+        if more["selection_empty"]:          # all-X fallback: sum |SMD|, equal weights
+            b = 1.0 / np.where(s_pool > 1e-12, s_pool, np.inf)
+            lw = np.ones(len(chosen))
+        else:
+            b = slopes[chosen]
+            lw = (b * s_pool) ** 2
+        if objective == "wsmd":
+            fedgm_cfg = dict(fedgm_cfg, objective_weights=b)
+        if lasso_weights:
+            fedgm_cfg = dict(fedgm_cfg, fixed_weights={"FedLW": lw})
+        pos = lw[lw > 0]
+        lam = lw / (np.exp(np.mean(np.log(pos))) if len(pos) else 1.0)
+        if warm_start:
+            fedgm_cfg = dict(fedgm_cfg, ga_init=lam ** warm_power)
+        if gamma_grid is not None:
+            fedgm_cfg = dict(fedgm_cfg, candidates={
+                "FedGrid": [lam ** float(g) for g in gamma_grid]})
+    if site_search:
+        fedgm_cfg = dict(fedgm_cfg, site_search="FedSite")
     Z = pd.DataFrame(X[:, chosen], columns=[x_cols[j] for j in chosen], index=df.index)
     if not match_x:
         Z = Z.iloc[:, :0]
@@ -181,23 +325,39 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
                         max_smd=float("nan"), runtime=time.perf_counter() - t0,
                         undefined_reason="nothing selected", **extras) for e in estimands}
     for k in ba_models:
-        if k != "quad" and k not in PRIVATE_MODELS:
+        if k not in ("quad", "huber_ridge") and k not in PRIVATE_MODELS:
             raise ValueError("ba_models must be 'quad' or private (outcome-scale) models")
     extra_ba = {}
     for k in ba_models:
         t3 = time.perf_counter()
         extra_ba[k] = (control_score(X, Y, W, H, seed=int(s_fold))[0] if k == "quad" else
+                       huber_score(X, Y, W, H, int(s_fold)) if k == "huber_ridge" else
                        control_score_private(X, Y, W, H, int(s_fold), k, level="L1")[0])
         more[f"t_ba_{k}"] = time.perf_counter() - t3
     out = fedgm.estimate_multi(df, estimands, seed=int(s_ga), target=target,
-                               match_on=Z, **fedgm_cfg)
-    for base in [e for e in estimands if e in fedgm.ESTIMANDS]:
+                               match_on=Z, objective=objective, **fedgm_cfg)
+    for base in [e for e in estimands
+                 if e in fedgm.ESTIMANDS or e in ("FedLW", "FedGrid", "FedSite")
+                 or e in (fedgm_cfg.get("stop_rules") or {})]:
         uw = out[base]["unit_weights"].to_numpy()
         for k, mk in extra_ba.items():       # τ̂ − [mean_t m̂0 − Σ_c K_c m̂0_c / Σ_c K_c]
             c = W == 0
             adj = mk[W == 1].mean() - np.sum(uw[c] * mk[c]) / np.sum(uw[c])
             out[f"{base}-BA@{k}"] = dict(out[base], tau=out[base]["tau"] - float(adj),
                                          bias_adjusted=True, ba_model=k)
+            if se:
+                t, M_ = W == 1, fedgm_cfg.get("m", 1)
+                Zm = Z.to_numpy(float)
+                S, _ = fedgm.normaliser(Zm[t], Zm[~t], fedgm_cfg.get("sigma", "treated_raw"))
+                w = np.array(list(out[base]["fedgm_w"].values()))
+                idx = fedgm.assign(fedgm.distances(Zm[t] @ S, Zm[~t] @ S, w), M_,
+                                   fedgm_cfg.get("reuse", 1))
+                r, V = Y - mk, Zm @ S * np.sqrt(w)
+                out[f"{base}-BA@{k}"].update(att_standard_errors(V[t], V[~t], idx, r[t], r[~t],
+                                                                 Y[~t]))
+    if calibrate or eb:
+        out.update(_entropy_rows(df, X, W, Y, x_cols, chosen, out, extra_ba, calibrate, eb,
+                                 [e for e in estimands if e in fedgm.ESTIMANDS]))
     for r in out.values():
         r["runtime"] += extras["selection_runtime"]
         r.update(extras)

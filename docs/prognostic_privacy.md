@@ -401,3 +401,79 @@ IST `single_arm` reps 350–352, IHDP reps 0–2, ACIC 10 settings (rep 30).
 - Not covered: reconstruction of records from the tables (would only strengthen A);
   stronger attacks on the coefficients (shadow models, LiRA); the Fed-GenMatch search
   messages.
+
+## DP step 1: smaller releases (design fixed 2026-11-27, before the full run)
+
+**Question** (Prof. Xiaoxiao, 2026-11-26: why does DP not work?). Phase 1 added Gaussian
+noise to every summed cross-product of all features (p ≈ 270 on ACIC) and every model
+with tens of features fell below R² = 0. Does DP work when the release is smaller?
+
+**Variants** (`experiments/checks/prognostic_dp2.py`; phase 1's datasets, dataset seeds,
+metrics; (ε, 10⁻⁶)-DP per control, ε ∈ {10, 3, 1}, plus L1 = no noise):
+- `bt_all_cons`: phase 1's `binned_t` (reproduction; checked equal on one dataset per
+  family before the run);
+- `bt_all`: the same with the **tight sensitivity**: the release holds only the upper
+  triangle of F'F, so one control changes it by at most √((p² + p)/2 + p + 1), not
+  √(p² + p + 1) (tested in tests/test_prognostic_private.py);
+- `bt_selc_q` / `main_selc`: binned score at the treated **quartiles** / main effects only,
+  on the covariates of the strict outcome LASSO among the controls. **Reference only**:
+  that selection releases the controls' cross-products and is not protected here;
+- `bt_selt_q` / `main_selt`: the same on the covariates of the outcome LASSO among the
+  **treated** (min-loss rule; free under the single-arm assumption);
+- `<variant>_psd` (added after a 3-dataset smoke test, before the full run): the same
+  noise draw, each fold's noisy F'F projected to the nearest positive semi-definite matrix
+  (post-processing, so the guarantee is unchanged). The smoke test showed blow-ups that
+  were not monotone in ε (one ACIC dataset: R² 0.39 at ε = 3, −7·10⁷ at ε = 10): an
+  indefinite noisy F'F, not the noise size.
+
+**Reading rule (fixed now).** Reference at each ε: phase 1's 2-number model `tcal`
+(median treated R², ACIC 0.31 / 0.30 / 0.16 at ε = 10 / 3 / 1; IHDP 0.17 / 0.15 / 0.07;
+IST Brier 0.102).
+- A variant **works under DP at ε** if its median treated R² beats `tcal`'s on ACIC and
+  IHDP, and its IST Brier is ≤ `tcal`'s, at that ε.
+- Primary level ε = 3 (as phase 1). Adoptable variants: those not relying on the control
+  selection (`bt_all*`, `*_selt*`). The `*_selc*` variants measure what a protected
+  control selection would buy.
+- Also reported: share of datasets with R² < 0 (instability), median p, released numbers.
+- Not in this step: noise on the coefficients only (needs its sensitivity bound checked),
+  end-to-end Fed-GenMatch with a DP score, the membership audit of the DP releases.
+
+Out: `results/checks/prognostic_dp2/` (`--summarize` → summary.csv).
+
+### DP step 1: results (2026-11-27; ACIC 770, IHDP 100, IST 100 datasets)
+
+Median treated R² (ACIC, IHDP) and Brier (IST, lower is better); p = median features.
+Reference `tcal` (2 numbers): ACIC 0.31 / 0.30 / 0.16, IHDP 0.17 / 0.15 / 0.07 at
+ε = 10 / 3 / 1; IST Brier 0.102. Reproduction: `bt_all_cons` equals phase 1's
+`binned_t` exactly on the checked datasets.
+
+| Variant | p (ACIC) | ACIC: none / ε10 / ε3 / ε1 | IHDP: none / ε10 / ε3 / ε1 | IST Brier: ε10 / ε3 / ε1 |
+|---|---|---|---|---|
+| all covariates, phase 1 sensitivity | 273 | 0.79 / −0.78 / −3.2 / −63 | 0.90 / −0.05 / −0.49 / −11 | 0.123 / 0.145 / 0.153 |
+| all covariates, tight | 273 | 0.79 / −0.50 / −2.1 / −18 | 0.90 / −0.04 / −0.21 / −1.5 | 0.112 / 0.143 / 0.159 |
+| all covariates, tight + PSD | 273 | 0.79 / −0.04 / −0.16 / −0.35 | 0.90 / 0.00 / −0.41 / −0.98 | 0.100 / 0.106 / 0.115 |
+| treated-selected, binned, PSD | 67 | 0.62 / 0.01 / −0.03 / −0.15 | 0.72 / 0.21 / 0.04 / −0.21 | 0.093 / 0.102 / 0.110 |
+| treated-selected, main, PSD | 32 | 0.43 / 0.02 / −0.02 / −0.08 | 0.72 / 0.29 / **0.17** / −0.02 | 0.089 / **0.099** / 0.112 |
+| *control-selected, binned, PSD (ref.)* | 25 | 0.65 / 0.30 / 0.05 / −0.06 | 0.91 / 0.37 / 0.07 / −0.21 | 0.090 / 0.096 / 0.112 |
+| *control-selected, main, PSD (ref.)* | 9 | 0.45 / 0.32 / 0.14 / −0.02 | 0.90 / 0.48 / 0.21 / −0.02 | 0.089 / 0.097 / 0.111 |
+
+Under the rule (works at ε if it beats `tcal` on ACIC and IHDP and matches its IST Brier):
+- **No adoptable variant works under DP at ε = 3, or at ε = 10: all fail on ACIC**, where
+  the best adoptable median R² at ε = 3 is −0.02 (`tcal` 0.30). On IHDP and IST the
+  treated-selected main-effects model passes at ε = 3 (0.17 vs 0.15; Brier 0.099).
+- Even the unprotected control selection with main effects only (p = 9) reaches 0.14 on
+  ACIC at ε = 3, half of `tcal`. So on ACIC the 2-number model stays the best DP option.
+- **What helped:** the PSD repair (post-processing) removes the blow-ups: all covariates
+  at ε = 10 from −0.50 to −0.04, and the share of datasets with R² < 0 falls in every
+  variant. The tight sensitivity helps less (noise ≈ 1/√2). Fewer features help most.
+- **Treated-outcome selection** (min-loss rule) keeps a median of 31 covariates on ACIC
+  against 7 for the control selection (1-SE), and fewer on IHDP (6 vs 12) and IST (3.5 vs
+  11; empty, so all covariates, on 16% of IHDP and 34% of IST datasets). It fits Y(0)
+  worse without noise (ACIC 0.62 vs 0.65 binned; IHDP 0.72 vs 0.91), consistent with the
+  end-to-end selection run (docs/fedgm_selection.md, Part III).
+- Not tested (hypothesis for why ACIC stays hard even at p = 9): ACIC's outcome is
+  clipped to a wide treated-based bound, so after scaling the signal in F'y is small
+  against noise of fixed size. A tighter outcome bound or noise on the coefficients only
+  are the next candidates.
+
+`python experiments/checks/prognostic_dp2.py --summarize` → `results/checks/prognostic_dp2/summary.csv`.

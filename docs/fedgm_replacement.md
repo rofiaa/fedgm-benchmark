@@ -123,3 +123,17 @@ Read by the rule fixed above:
   3,200; m = 1 ≈ 2,900 / 1,650.
 - ACIC: not run (Narval unreachable); only test 2 and test 3 on 56% of datasets are
   possible there.
+
+**Narval copy of IST (`results/fedgm_replacement_ist`, job 10665375; fetched 2026-12-02).**
+It completed. Against the local copy (4,800 matched rows):
+- the covariate selections are identical on every dataset;
+- yet only 16% of estimates are bit-identical. Equal-weight matching (FedMaha) already
+  differs on 21% of datasets, by a median 0.004 (about one swapped match on a 0/1 outcome),
+  most likely ties among IST's binary covariates broken differently by each machine's
+  floating point. The prognostic scores differ in the last digits; the search amplifies
+  both.
+- RMSEs agree within Monte Carlo error (e.g. m = 4 without replacement: 0.0224 vs 0.0228
+  at 235 treated, 0.0484 vs 0.0475 at 50).
+
+Conclusion: paired comparisons must use rows from one machine, as this doc already does
+(the local run is paired with its own local baseline). Conclusions unchanged.

@@ -113,3 +113,26 @@ def test_extra_ba_models_equal_the_builtin_adjustment():
                                           reuse=None, ba_models=("quad", "binned_t"))
         assert np.isclose(out["FedMaha-BA"]["tau"], out[f"FedMaha-BA@{pm}"]["tau"])
     assert not np.isclose(out["FedMaha-BA@quad"]["tau"], out["FedMaha-BA@binned_t"]["tau"])
+
+
+def test_outcome_treated_selection_uses_only_treated_outcomes():
+    """select="outcome_treated" picks the treated arm's predictors and ignores the
+    controls' outcomes entirely (it must not release anything about them)."""
+    import numpy as np
+    import pandas as pd
+    from src.estimators import fedgm_select
+    rng = np.random.default_rng(1)
+    n = 600
+    X = rng.normal(size=(n, 4))
+    df = pd.DataFrame(X, columns=["X1", "X2", "X3", "X4"])
+    df["H"] = rng.integers(0, 2, n)
+    df["W"] = (rng.random(n) < 0.4).astype(int)
+    df["Y"] = np.where(df.W == 1, 3 * X[:, 0], 3 * X[:, 1]) + rng.normal(size=n)
+    r = fedgm_select.estimate_multi(df, ["FedMaha"], select="outcome_treated", rule="1se",
+                                    prognostic=False, seed=0)["FedMaha"]
+    assert "X1" in r["selected"] and "X2" not in r["selected"]
+    df2 = df.copy()
+    df2.loc[df2.W == 0, "Y"] = rng.normal(size=(df2.W == 0).sum())   # new control outcomes
+    r2 = fedgm_select.estimate_multi(df2, ["FedMaha"], select="outcome_treated", rule="1se",
+                                     prognostic=False, seed=0)["FedMaha"]
+    assert r2["selected"] == r["selected"]

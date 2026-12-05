@@ -27,10 +27,15 @@ stopped 2026-11-19 and resumable: IHDP 100/100; IST observational 32/90; Khellaf
 config `fedgm_treated_raw`) not started.
 ACIC with m = 4 (`fedgm_acic_m4.py`, G7): complete (reps 0–19), confirmation final.
 Phase-2 search arms and objective ablation Parts I–III: complete (G8, G9).
-Normaliser (`docs/fedgm_normaliser.md`): IST, IHDP complete; ACIC reps 30–39 in, 40–49
-submitted (Narval 10665169, status unknown: connection lost 2026-11-26). Replacement × m
-(`docs/fedgm_replacement.md`, G11): IST (local run) and IHDP complete; Narval's IST copy
-(10665375) status unknown; ACIC not submitted.
+Normaliser (`docs/fedgm_normaliser.md`): complete (ACIC final 2026-12-02: `pooled_diag`
+stays; S_t +4.0, shrunk +3.5, pooled-within +2.6 log-ratio z). Replacement × m
+(`docs/fedgm_replacement.md`, G11): IST (local and Narval copies) and IHDP complete; ACIC
+not submitted.
+Capped search (G14): complete. Treated-outcome selection (G12): complete.
+Entropy balancing (G13): complete. Objective swap (G15, `docs/fedgm_objective_swap.md`):
+complete (Narval).
+Fewer rounds (G17), double selection (G18), stopping
+rule (G19) and heavy tails (G20): complete (2026-12-04).
 
 ## G1 (2026-11-19): matching with replacement costs nothing in accuracy on IST single-arm
 
@@ -659,3 +664,189 @@ there 1:4 without replacement is feasible on 21 of 1,540 datasets, 1:1 on 863.
 - At m = 1, replacement hurts at 235 treated (147 distinct controls for 235 slots),
   unlike G1 in Bret's pipeline. Irrelevant to the default.
 
+
+## G12 (2026-11-27): selecting covariates on the treated outcomes (no control release) costs about 5% on ACIC; control selection stays
+
+`docs/fedgm_selection.md`, Part III: equal weights, `FedMaha-BA@binned_t`, the outcome
+LASSO among the treated (free under the single-arm assumption) instead of among the
+controls, the only difference. ACIC reps 30–49, IST reps 350–449, IHDP reps 0–99.
+
+| RMSE (z; ACIC ratio) | ACIC | IST 235 | IST 50 | IHDP |
+|---|---|---|---|---|
+| controls, 1-SE (current) | 0.213 | 0.0239 | 0.0480 | 0.359 |
+| treated, 1-SE | 0.227 (+1.6; 1.051) | 0.0276 (+0.7) | 0.0567 (+1.2) | 0.474 (+1.5) |
+| treated, min-loss | 0.228 (+2.1; 1.062) | 0.0289 (**+2.3**) | 0.0643 (**+2.4**) | 0.378 (+0.2) |
+
+- Neither treated arm meets the rule (ACIC ratio ≤ 1.02, no family worse at z > 2).
+- With few treated, the 1-SE treated LASSO is usually empty (92–97% of IST, 68% of IHDP
+  datasets), so the arm falls back to all covariates; the min-loss rule selects more on
+  ACIC (32 vs 8) but is not better. The two selections overlap little (Jaccard 0.2–0.36).
+- The control-side selection release stays and stays unprotected (DP step 1 in
+  `docs/prognostic_privacy.md`).
+
+## G13 (2026-12-02): matching beats entropy balancing on ACIC; calibrating the matches adds nothing
+
+`docs/fedgm_calibration.md`: on top of the no-search pipeline (selection, equal weights,
+4 matches, `binned_t` bias adjustment), all arms from one call per dataset.
+
+| RMSE (z; ACIC ratio) | ACIC | IST 235 | IST 50 | IHDP |
+|---|---|---|---|---|
+| matching (reference) | 0.211 | 0.0239 | 0.0480 | 0.359 |
+| matching + entropy calibration (selected covariates) | 0.217 (+1.8; 1.03) | 0.0239 (+0.2) | 0.0480 (−0.1) | 0.375 (+0.7) |
+| entropy balancing of all controls (all covariates) | 0.296 (**+5.6**; 1.29) | 0.0226 (−1.0) | 0.0449 (−1.8) | 0.351 (−0.1) |
+
+- **Calibration: tie, not adopted** (it adds 3 rounds and a release).
+- **Entropy balancing instead of matching:** 29% worse on ACIC. Exact balance fails on a
+  quarter of ACIC datasets (79 covariates, few treated). It ties on IST and IHDP.
+- It reaches exact mean balance (max |SMD| ≤ 0.02 vs 0.23) with higher RMSE: balance is
+  not accuracy.
+- **Reproducibility:** on ACIC, the 1-SE LASSO selection differs between the Mac and
+  Narval on 52% of datasets (0% on IST); the 1-SE choice sits near a tie. Paired
+  comparisons must come from one machine, and the selection's stability deserves its own
+  check.
+
+## G14 (2026-12-02): a search of 1–5 generations keeps most or all of the search's gain on ACIC
+
+`docs/fedgm_capped_search.md`: `fgms_sel` with the GA stopped after G generations, paired
+exactly with the full search (the GA's random stream is a prefix). ACIC 1,540 datasets
+(Narval); IST, IHDP local.
+
+| | G = 1 | G = 2 | G = 5 | G = 10 | G = 20 | full | equal weights |
+|---|---|---|---|---|---|---|---|
+| ACIC RMSE | 0.2050 | 0.2044 | **0.2015** | 0.2026 | 0.2026 | 0.2024 | 0.2129 |
+| evaluations | 200 | 300 | 600 | 1,100 | 2,100 | 5,200 | 0 |
+| z vs full / share of gain kept | +1.7 / 75% | +1.4 / 81% | −0.4 / 109% | 0.0 / 97% | +0.1 / 98% | — | — |
+
+- **By the rule fixed before the run, G = 1 is recommended:** the smallest cap with z ≤ 2
+  against the full search on ACIC, and no loss on IST or IHDP. It still beats equal
+  weights (z −3.6).
+- **G = 5 keeps the whole gain** at 600 evaluations. The choice between 2 and 6 rounds is
+  for the supervisors.
+- **For Prof. Xiaoxiao's question (fewer FL iterations):** the search's rounds fall from a
+  median of about 50 to 2–6, and its releases from 5,200 to 200–600 per dataset, without a
+  detectable loss of accuracy.
+
+## G15 (2026-12-02): outcome-weighted or distributional objectives beat max |SMD| on ACIC by 2–3%; a LASSO-weighted distance with no search does as well
+
+`docs/fedgm_objective_swap.md`: `fgms_sel` with only the search objective changed, plus
+O5 = a fixed distance with weights (LASSO slope × SD)², no search. All on Narval, paired
+exactly. ACIC 1,539 datasets, IST 200, IHDP 100.
+
+| RMSE (z; ACIC ratio) | ACIC | IST 235 | IST 50 | IHDP |
+|---|---|---|---|---|
+| max \|SMD\| (current) | 0.2024 | 0.0245 | 0.0483 | 0.547 |
+| mean \|SMD\| | 0.2080 (**+3.0**; 1.028) | −1.0 | +0.7 | −1.4 |
+| outcome-weighted SMD | 0.1998 (**−2.0**; 0.980) | **−2.4** | −0.8 | −1.0 |
+| binned Wasserstein-1 | 0.1967 (**−2.7**; 0.970) | −0.5 | +1.4 | −1.6 |
+| MMD | 0.1969 (**−3.4**; 0.971) | −0.2 | +0.4 | −1.5 |
+| LASSO-weighted distance, no search | **0.1960** (−1.9; 0.968) | −1.2 | −1.0 | −1.1 |
+| equal weights, no search | 0.2130 (**+4.1**; 1.061) | −0.9 | −0.2 | −1.3 |
+
+**Under the fixed rule:**
+- Three objectives qualify to replace max |SMD|: outcome-weighted SMD (barely), Wasserstein-1,
+  and MMD (which passes the stricter bar).
+- Mean |SMD| is worse.
+- The no-search LASSO-weighted distance is "as good as the search", and nominally the best.
+- The four winners tie each other on ACIC (|z| < 0.8).
+- Without the bias adjustment, the same four are 10% better than max |SMD| (z −4 to −7).
+
+**Answer to "is mean balance the cause?":** partly.
+- Balance on means, weighted equally across covariates, is the wrong target.
+- Weighting covariates by their outcome effect, or matching distributions, helps.
+- The best arm has the worst max |SMD| (0.251 vs 0.215).
+
+**Implications:**
+- **Cost:** the no-search distance removes all of the search's ≈ 50 rounds.
+- **Privacy:** it releases the selection LASSO's coefficients instead of only the selected
+  list. No search rounds means no repeated releases of matched-control sums.
+- **Is it genetic matching?** It is not, because no GA runs.
+- **If the GA must stay:** the outcome-weighted SMD keeps the current release, plus the
+  slopes; Wasserstein-1 needs 10 counts per covariate per evaluation.
+- **The choice is for the supervisors.**
+- **Scope:** effects are small (2–3%) after the bias adjustment, and are 1 benchmark
+  family's evidence (ACIC); IST and IHDP tie.
+
+## G16 (2026-12-04): matching beats the outcome model alone on ACIC, not on IST or IHDP
+
+Question (an outside review of the pipeline summary): if the ridge correction is that good,
+does matching add anything? `experiments/checks/regression_only.py`: τ̂ = mean over treated of
+Y − m̂0, the same cross-fitted `binned_t` score on all covariates, no matching. Post-hoc, no
+rule fixed before the run. z > 0 = the outcome model alone is worse.
+
+| RMSE | ACIC (1,540) | IST 235 | IST 50 | IHDP |
+|---|---|---|---|---|
+| outcome model alone | 0.2538 | 0.0237 | **0.0435** | 0.376 |
+| + matching, equal weights (`sel_c`) | 0.2128 (**z +4.6**, ratio 1.17, 56/77 settings) | 0.0239 (−0.2) | 0.0480 (**−2.0**) | 0.359 (+0.3) |
+| + matching, genetic search (`fgms_sel`) | **0.2024** (**z +5.6**, ratio 1.25, 63/77) | | | |
+
+- The correction without matching is 17–25% worse on ACIC, where the outcome surfaces are
+  nonlinear. Matching removes part of what the outcome model gets wrong.
+- On IST and IHDP matching adds no accuracy, and may cost some with 50 treated (variance).
+- The outcome model alone belongs in every comparison table as a baseline: it needs no
+  matching and no search rounds.
+
+## G17 (2026-12-04): one-round searches match the full genetic search; the no-search LASSO-weighted distance is still at least as good
+
+`docs/fedgm_fewer_rounds.md` (ACIC 1,540, IST 200, IHDP 100). ACIC RMSE: full search 0.2024
+(52 rounds); site-local searches with one global round 0.2027; one-round grid 0.2037; warm start
+0.1994 (53 rounds); FedLW (no search) **0.1960**.
+- By the rule, the site-local search is the recommended way to keep a genetic search: 1 round, no
+  accuracy loss in any family.
+- No search arm beats FedLW. On fresh ACIC reps 50–59 (770 datasets, the choosing half of
+  `docs/fedgm_stopping.md`), FedLW also beats the full search: 0.1878 vs 0.1951, ratio 0.953,
+  z −2.1. G15 had the same direction (z −1.9). On IST and IHDP it ties (|z| ≤ 2.0).
+- A warm start does not shorten the search under the current stopping rule.
+
+## G18 (2026-12-04): double selection and the outcome-adaptive LASSO do not beat the outcome LASSO
+
+`docs/fedgm_selection.md`, Part IV, current pipeline, equal weights. ACIC RMSE 0.2226 and 0.2240
+vs 0.2129 (z +1.5, +1.3); IST and IHDP tie. Without the bias adjustment both are 31–39% worse on
+ACIC (z > 13). The outcome LASSO stays.
+
+## G19 (2026-12-04): the search stops after 3 rounds with a noise-scaled rule, without losing accuracy on the standard benchmarks
+
+`docs/fedgm_stopping.md`. Warm start; an improvement counts only if it exceeds κ = 0.25 of the SMD's sampling
+error; stop after 2 generations without one. Chosen on half the data, confirmed on the other half:
+ACIC RMSE ratio 0.982 (z −1.2), IST |z| ≤ 0.6. Median 3 rounds instead of about 53. Not shown on heavy tails (G20).
+
+## G20 (2026-12-04): on heavy-tailed covariates the genetic search is worth its rounds; the proposed heavy-tail pipeline is not adopted
+
+`docs/fedgm_heavytail.md`. **Corrects the scope of G15 and G17.**
+- **Heavy-tailed ACIC** (rank-driven outcomes): the no-search method (FedLW) is 25–48% worse than the full search (z +6.5
+  to +9.6). On every other benchmark FedLW was as good or better. FedDSM ties the full search at all three tail levels.
+- **The proposal** (rank-based scaling + short search + Huber correction) wins on heavy-tailed ACIC, loses on ACIC (z +14.6)
+  and on all 5 long-tailed scenarios, so it is not adopted. Most of the ACIC loss is the linear correction.
+- **Standard errors:** none covers 92–98% everywhere; all fail on ACIC (85% or less).
+
+## G21 (2026-12-04): with heavy tails the outcome LASSO drops the variables that matter, but matching on all covariates is still worse
+
+`experiments/checks/tail_selection.py` (post-hoc; heavy-tailed ACIC, 4 × 100 datasets, no search). Prompted by a colleague's concern
+that selection may omit the variables that differentiate the long tails.
+
+| Tail | strongest outcome variable (X5) selected | X41 | X3 | RMSE, selected (equal weights) | RMSE, all covariates |
+|---|---|---|---|---|---|
+| normal | 100% | 100% | 97% | 0.104 | 0.172 |
+| 3 | 100% | 97% | 86% | 0.133 | 0.185 |
+| 2 | 49% | 28% | 26% | 0.150 | 0.188 |
+| 1.5 (heaviest) | 19% | 5% | 3% | 0.168 | 0.194 |
+
+- The outcomes depend on the variables' ranks, so a linear LASSO on the raw scale misses them. The fix to test is a log-type
+  transform before selection, not dropping selection: all covariates lose at every level (z +5.9 to +11.5).
+- One data design, which we wrote.
+
+## G22 (2026-12-04): the outcome LASSO keeps confounders and outcome predictors and drops instruments and noise, unless effects are curved
+
+`experiments/checks/selection_roles.py` (rule fixed before the first run; the stress test is post-hoc). 40 covariates with known roles, 2,000
+controls, 50 or 235 treated, 4 setups × 100 datasets. Shares kept by ours: strong confounders 100%, weak confounders 97–100%, outcome-only
+100%, instruments 2–9%, noise 2–4%. Meets the rule. Double selection keeps 94–100% of the instruments. The outcome-adaptive LASSO is similar to
+ours, but keeps 85% of the weak confounders when covariates are correlated.
+- **Stress:** 600 controls: weak confounders 84%. **Curved outcome effects: strong confounders 1%** (a linear LASSO cannot see them). The
+  estimate did not suffer there (RMSE 0.163 vs 0.235 with the true set), because the bias correction uses all covariates.
+- Long tails: G21.
+
+## G23 (2026-12-04): the balance objective's sums leak little per round; binned Wasserstein slightly more than SMD
+
+`experiments/privacy/e6_balance_release.py` (E6; design fixed before the run; the 50-treated IST cohort added after). Tracing attack on the matched controls,
+assuming secure aggregation (only sums over all sites are seen). AUROC after 100 weightings (one search round): SMD 0.52–0.53, binned
+Wasserstein-1 0.52–0.56 (ACIC, IHDP, IST 235 and 50 treated). Wasserstein releases about 5× more numbers on ACIC (84 vs 17).
+- A lower bound: one attack, one round. The full search (about 52 rounds) and DP were not tested.

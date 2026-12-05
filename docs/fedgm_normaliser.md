@@ -102,3 +102,23 @@ families. z > 0 = the arm is worse than `pooled_diag`.
   has full rank (median rank 8).
 - IST, IHDP: ties (|z| ≤ 1.7).
 - Under the rule, `pooled_diag` stays. Final after reps 40–49 (Narval job 10665169).
+
+## Final results (2026-12-02: ACIC complete, 1,540 datasets)
+
+Narval job 10665169 finished all of reps 40–49. Reproduction of `fgms_sel`: exact in all
+three families (max |Δτ| = 0). ACIC: z of the log RMSE ratio over 77 settings (per-setting
+z, relative-MSE z); z > 0 = worse than `pooled_diag`.
+
+| ACIC (1,540) | pooled diag | S_t (Bret) | shrunk S_t | pooled within |
+|---|---|---|---|---|
+| FedGM-BA@bt | **0.202** | 0.209 (+4.0; +3.7, +4.7) | 0.208 (+3.5; +3.1, +4.2) | 0.207 (+2.6; +2.9, +3.5) |
+| FedMaha-BA@bt | **0.213** | 0.218 (+5.8; +6.0, +5.8) | 0.218 (+5.7; +5.8, +5.9) | 0.216 (+4.6; +4.3, +5.4) |
+
+- **Decision (rule fixed 2026-11-24): `pooled_diag` stays.** No alternative has ACIC z < −2;
+  all three are worse on ACIC (z +2.6 to +5.8), with and without the search, by 2–3% RMSE.
+  The interim (770 datasets) is confirmed.
+- Balance agrees: the full-covariance normalisers have higher max and mean KS on ACIC
+  (z +5 to +20) and, without the search, higher max |SMD| (0.240 vs 0.233, z +10).
+- S_t keeps full rank after selection (median rank 8 of 8 matching variables), so this is
+  not a singularity effect.
+- IST and IHDP (unchanged from the interim): ties, |z| ≤ 1.7 in all 16 tests.

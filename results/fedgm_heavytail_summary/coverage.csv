@@ -1,0 +1,101 @@
+data,scenario,arm,n,prop,pop,cond
+acicht,normal,"ours, no search",100,0.92,0.89,0.8
+acicht,tail_1.5,"ours, no search",100,0.48,0.39,0.3
+acicht,tail_2,"ours, no search",100,0.63,0.55,0.49
+acicht,tail_3,"ours, no search",100,0.77,0.73,0.69
+acicht,normal,"proposal, normal scores",100,0.94,0.91,0.84
+acicht,tail_1.5,"proposal, normal scores",100,0.94,0.91,0.84
+acicht,tail_2,"proposal, normal scores",100,0.94,0.91,0.84
+acicht,tail_3,"proposal, normal scores",100,0.94,0.91,0.84
+acicht,normal,"proposal, IQR scaling",100,0.9,0.88,0.81
+acicht,tail_1.5,"proposal, IQR scaling",100,0.62,0.55,0.52
+acicht,tail_2,"proposal, IQR scaling",100,0.82,0.78,0.77
+acicht,tail_3,"proposal, IQR scaling",100,0.95,0.91,0.87
+acicht,normal,normal scores + our correction,100,0.89,0.86,0.8
+acicht,tail_1.5,normal scores + our correction,100,0.89,0.86,0.8
+acicht,tail_2,normal scores + our correction,100,0.89,0.86,0.8
+acicht,tail_3,normal scores + our correction,100,0.89,0.86,0.8
+acicht,normal,IQR scaling + our correction,100,0.88,0.86,0.78
+acicht,tail_1.5,IQR scaling + our correction,100,0.67,0.61,0.57
+acicht,tail_2,IQR scaling + our correction,100,0.74,0.66,0.63
+acicht,tail_3,IQR scaling + our correction,100,0.8,0.73,0.68
+acicht,normal,"ours, short search",100,0.89,0.85,0.78
+acicht,tail_1.5,"ours, short search",100,0.71,0.64,0.56
+acicht,tail_2,"ours, short search",100,0.75,0.67,0.62
+acicht,tail_3,"ours, short search",100,0.7,0.68,0.67
+acicht,normal,"ours, equal weights",100,0.79,0.75,0.7
+acicht,tail_1.5,"ours, equal weights",100,0.5,0.44,0.37
+acicht,tail_2,"ours, equal weights",100,0.62,0.55,0.49
+acicht,tail_3,"ours, equal weights",100,0.64,0.59,0.53
+acicht,normal,current full search,100,0.96,0.94,0.83
+acicht,tail_1.5,current full search,100,0.76,0.67,0.62
+acicht,tail_2,current full search,100,0.77,0.72,0.66
+acicht,tail_3,current full search,100,0.9,0.84,0.78
+longtail,gauss_latent,"ours, no search",100,0.95,0.92,0.91
+longtail,lognormal_latent,"ours, no search",100,0.99,0.97,0.96
+longtail,lognormal_observed,"ours, no search",100,0.9,0.87,0.83
+longtail,t3_latent,"ours, no search",100,0.98,0.94,0.94
+longtail,t3_observed,"ours, no search",100,0.99,0.98,0.93
+longtail,gauss_latent,"proposal, normal scores",100,0.72,0.7,0.66
+longtail,lognormal_latent,"proposal, normal scores",100,0.85,0.78,0.71
+longtail,lognormal_observed,"proposal, normal scores",100,0.41,0.35,0.26
+longtail,t3_latent,"proposal, normal scores",100,0.88,0.84,0.8
+longtail,t3_observed,"proposal, normal scores",100,0.67,0.63,0.5
+longtail,gauss_latent,"proposal, IQR scaling",100,0.78,0.69,0.64
+longtail,lognormal_latent,"proposal, IQR scaling",100,0.86,0.81,0.82
+longtail,lognormal_observed,"proposal, IQR scaling",100,0.08,0.05,0.04
+longtail,t3_latent,"proposal, IQR scaling",100,0.96,0.96,0.96
+longtail,t3_observed,"proposal, IQR scaling",100,0.96,0.92,0.88
+longtail,gauss_latent,normal scores + our correction,100,0.92,0.88,0.82
+longtail,lognormal_latent,normal scores + our correction,100,0.95,0.94,0.93
+longtail,lognormal_observed,normal scores + our correction,100,0.57,0.5,0.36
+longtail,t3_latent,normal scores + our correction,100,0.96,0.93,0.93
+longtail,t3_observed,normal scores + our correction,100,0.89,0.84,0.75
+longtail,gauss_latent,IQR scaling + our correction,100,0.91,0.88,0.86
+longtail,lognormal_latent,IQR scaling + our correction,100,0.96,0.95,0.94
+longtail,lognormal_observed,IQR scaling + our correction,100,0.91,0.8,0.79
+longtail,t3_latent,IQR scaling + our correction,100,0.96,0.94,0.93
+longtail,t3_observed,IQR scaling + our correction,100,0.96,0.94,0.94
+longtail,gauss_latent,"ours, short search",100,0.94,0.92,0.87
+longtail,lognormal_latent,"ours, short search",100,0.97,0.96,0.95
+longtail,lognormal_observed,"ours, short search",100,0.9,0.85,0.84
+longtail,t3_latent,"ours, short search",100,0.97,0.97,0.95
+longtail,t3_observed,"ours, short search",100,0.97,0.93,0.93
+longtail,gauss_latent,"ours, equal weights",100,0.95,0.91,0.84
+longtail,lognormal_latent,"ours, equal weights",100,0.98,0.96,0.95
+longtail,lognormal_observed,"ours, equal weights",100,0.94,0.89,0.85
+longtail,t3_latent,"ours, equal weights",100,0.96,0.95,0.95
+longtail,t3_observed,"ours, equal weights",100,0.99,0.96,0.94
+longtail,gauss_latent,current full search,100,0.92,0.87,0.86
+longtail,lognormal_latent,current full search,100,0.97,0.96,0.96
+longtail,lognormal_observed,current full search,100,0.92,0.84,0.8
+longtail,t3_latent,current full search,100,0.97,0.95,0.93
+longtail,t3_observed,current full search,100,0.98,0.96,0.9
+acic,all settings,"ours, no search",1540,0.8512987012987013,0.8396103896103896,0.7662337662337663
+acic,all settings,"proposal, normal scores",1540,0.6318181818181818,0.6201298701298701,0.5233766233766234
+acic,all settings,"proposal, IQR scaling",1540,0.6383116883116883,0.6168831168831169,0.522077922077922
+acic,all settings,normal scores + our correction,1540,0.8220779220779221,0.801948051948052,0.7324675324675325
+acic,all settings,IQR scaling + our correction,1540,0.8363636363636363,0.8220779220779221,0.7428571428571429
+acic,all settings,"ours, short search",1540,0.8441558441558441,0.8285714285714286,0.7506493506493507
+acic,all settings,"ours, equal weights",1540,0.8233766233766234,0.798051948051948,0.7233766233766233
+ist,single_arm,"ours, no search",100,0.96,0.93,0.94
+ist,single_arm_nt50,"ours, no search",100,0.98,0.97,0.96
+ist,single_arm,"proposal, normal scores",100,0.98,0.94,0.95
+ist,single_arm_nt50,"proposal, normal scores",100,0.97,0.95,0.95
+ist,single_arm,"proposal, IQR scaling",100,0.98,0.96,0.96
+ist,single_arm_nt50,"proposal, IQR scaling",100,0.97,0.96,0.96
+ist,single_arm,normal scores + our correction,100,0.97,0.95,0.94
+ist,single_arm_nt50,normal scores + our correction,100,0.98,0.97,0.96
+ist,single_arm,IQR scaling + our correction,100,0.97,0.94,0.94
+ist,single_arm_nt50,IQR scaling + our correction,100,0.98,0.97,0.97
+ist,single_arm,"ours, short search",100,0.95,0.92,0.91
+ist,single_arm_nt50,"ours, short search",100,0.97,0.97,0.94
+ist,single_arm,"ours, equal weights",100,0.96,0.94,0.94
+ist,single_arm_nt50,"ours, equal weights",100,0.98,0.96,0.96
+ihdp,IHDP_ATT,"ours, no search",100,0.99,0.99,0.94
+ihdp,IHDP_ATT,"proposal, normal scores",100,0.99,0.98,0.98
+ihdp,IHDP_ATT,"proposal, IQR scaling",100,0.99,0.99,0.93
+ihdp,IHDP_ATT,normal scores + our correction,100,0.99,0.98,0.98
+ihdp,IHDP_ATT,IQR scaling + our correction,100,0.99,0.99,0.98
+ihdp,IHDP_ATT,"ours, short search",100,0.99,0.99,0.98
+ihdp,IHDP_ATT,"ours, equal weights",100,0.99,0.99,0.98

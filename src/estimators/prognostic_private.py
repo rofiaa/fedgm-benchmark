@@ -178,9 +178,21 @@ def _ridge_path(G, g, lams):
     return np.vstack([beta, ybar - xbar @ beta])
 
 
-def sums_ridge(F, Y, W, H, seed, level, pub, folds=5, lambdas=LAMBDAS, noise_seed=0):
+def sums_ridge(F, Y, W, H, seed, level, pub, folds=5, lambdas=LAMBDAS, noise_seed=0,
+               sens="conservative", psd=False):
     """Ridge of y on F among the controls from per-fold sums (F'F, F'y, y'y), λ chosen by
-    held-out fold error from the same sums. Returns (m̂0 for every row, info)."""
+    held-out fold error from the same sums. Returns (m̂0 for every row, info).
+    sens: L2 sensitivity of one control's contribution under DP.
+      "conservative" (phase 1): sqrt(p² + p + 1), as if all p² entries of F'F were released;
+      "tight" (added 2026-11-27): only the upper triangle of F'F is released, and
+        sum_{i<=j} (f_i f_j)² = (||f||⁴ + sum f_i⁴) / 2 <= (p² + p) / 2 for |f_i| <= 1, so
+        sqrt((p² + p) / 2 + p + 1) (F'y adds <= p, y'y <= 1).
+    psd: after the noise, replace each fold's noisy F'F by its nearest positive
+      semi-definite matrix (eigenvalues clipped at 0). Post-processing of the release, so
+      the DP guarantee is unchanged; it keeps the ridge solves and the held-out errors
+      well posed (added 2026-11-27 after the DP step-1 smoke test)."""
+    if sens not in ("conservative", "tight"):
+        raise ValueError("sens must be 'conservative' or 'tight'")
     fold = fold_labels(W, H, 0, seed, folds)
     ctrl = W == 0
     y, back = _y_transform(Y, pub, level)
@@ -191,7 +203,8 @@ def sums_ridge(F, Y, W, H, seed, level, pub, folds=5, lambdas=LAMBDAS, noise_see
         G[f], g[f], yy[f] = F[r].T @ F[r], F[r].T @ y[r], y[r] @ y[r]
     info = dict(n_released=folds * (p * (p + 1) // 2 + p + 1), sigma=0.0)
     if is_dp(level):
-        sens = np.sqrt(p ** 2 + p + 1.0)          # ||b||² ≤ p, |y| ≤ 1
+        sens = (np.sqrt(p ** 2 + p + 1.0) if sens == "conservative"   # ||b||² ≤ p, |y| ≤ 1
+                else np.sqrt((p ** 2 + p) / 2 + p + 1.0))
         sigma = analytic_gaussian_sigma(float(level), DELTA, sens)
         rng = np.random.default_rng(noise_seed)
         for f in range(folds):
@@ -199,6 +212,9 @@ def sums_ridge(F, Y, W, H, seed, level, pub, folds=5, lambdas=LAMBDAS, noise_see
             G[f] += E + np.triu(E, 1).T
             g[f] += rng.normal(0, sigma, p)
             yy[f] += rng.normal(0, sigma)
+            if psd:
+                ev, V = np.linalg.eigh(G[f])
+                G[f] = (V * np.clip(ev, 0, None)) @ V.T
         info["sigma"] = sigma
         lambdas = lambdas[lambdas > 0]
     Gt, gt = G.sum(0), g.sum(0)

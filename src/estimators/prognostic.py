@@ -80,12 +80,15 @@ def control_score(X, Y, W, H, seed, folds=5, interactions="auto"):
     return fed_quad(B, Y, W, H, 0, seed=seed, folds=folds)[0], B.shape[1]
 
 
-def lasso_select(X, y, kind, seed, folds=5, rule="min"):
+def lasso_select(X, y, kind, seed, folds=5, rule="min", return_slopes=False):
     """Indices of the columns of X with a non-zero coefficient in a cross-validated
     LASSO (standardized columns; constant columns are never selected).
     kind: "linear" (squared error) or "logistic" (binary y, log loss).
     rule: "min" (penalty minimizing the mean CV loss) or "1se" (the largest penalty
-    whose mean CV loss is within one standard error of the minimum: sparser)."""
+    whose mean CV loss is within one standard error of the minimum: sparser).
+    return_slopes: also return the fitted slope per unit of each column of X (the
+    standardized coefficient / the column's SD; 0 for unselected and constant columns),
+    for docs/fedgm_objective_swap.md (added 2026-12-02)."""
     from sklearn.linear_model import Lasso, LassoCV, LogisticRegression, LogisticRegressionCV
     from sklearn.model_selection import KFold, StratifiedKFold
     if rule not in ("min", "1se"):
@@ -117,7 +120,12 @@ def lasso_select(X, y, kind, seed, folds=5, rule="min"):
                                       max_iter=5000).fit(Z, y).coef_.ravel()
     else:
         raise ValueError("kind must be 'linear' or 'logistic'")
-    return keep[np.abs(coef) > 1e-10]
+    chosen = keep[np.abs(coef) > 1e-10]
+    if not return_slopes:
+        return chosen
+    slopes = np.zeros(X.shape[1])
+    slopes[keep] = np.where(np.abs(coef) > 1e-10, coef, 0.0) / sd[keep]
+    return chosen, slopes
 
 
 # --- Penalized prognostic scores (2026-11-21, docs/fedgm_ps_prog.md) -------------------

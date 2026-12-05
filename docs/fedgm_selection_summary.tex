@@ -1,0 +1,388 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\newcommand{\Tset}{\mathcal{T}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Shat}{\widehat{S}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{Federated Genetic Matching:\\ Covariate Selection and the Prognostic Outcome Model}
+\author{Rofia Chen}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+\begin{itemize}
+  \item \textbf{Method.} Covariates are selected by a cross-validated LASSO of the outcome
+    on the covariates among the control patients, with the one-standard-error rule. Matching
+    (4 nearest controls with replacement) uses only the selected covariates. The estimate is
+    then bias-adjusted with a cross-fitted prognostic score fitted on the controls from
+    \emph{all} covariates.
+  \item \textbf{Accuracy.} Selection matters on ACIC~2016 only. There, using all covariates
+    instead raises the RMSE by 12\% (geometric mean ratio 1.12, $z = 3.7$). On IST and IHDP
+    selection makes no detectable difference.
+  \item \textbf{Privacy-free alternative.} Running the same LASSO on the treated patients
+    (whose records are shareable) needs no data from the control sites, but raises the ACIC
+    RMSE by 5\% (ratio 1.05). With few treated patients it usually selects nothing.
+  \item \textbf{Privacy.} Selection and the prognostic score are both computed from sums of
+    covariate cross-products over the controls. When those sums are released, a membership
+    attack identifies nearly every ACIC control (AUROC 0.999). Releasing only the fitted
+    coefficients brings the attack to chance level (AUROC $\le 0.57$). The selection release
+    has not been audited separately.
+  \item \textbf{Proposal (not yet implemented).} Compute both fits on securely aggregated
+    sums and release only the selected set $\Shat$ and the prognostic coefficients.
+\end{itemize}
+
+\section{Setting and notation}
+Patients $i = 1,\dots,n$ have covariates $X_i \in \mathbb{R}^p$, treatment
+$W_i \in \{0,1\}$, outcome $Y_i$ and site $H_i \in \{1,\dots,K\}$. Let
+$\Tset = \{i : W_i = 1\}$ and $\Cset = \{i : W_i = 0\}$, with sizes $n_t$ and $n_c$.
+
+\begin{itemize}
+  \item \textbf{Estimand:} the average treatment effect on the treated,
+    $\tau = E[Y(1) - Y(0) \mid W = 1]$.
+  \item \textbf{Assumptions:} unconfoundedness given $X$, and overlap for the treated.
+  \item \textbf{Data sharing (single-arm design):} the treated patients come from one trial,
+    whose records may be shared with all sites. Control records stay at their sites; only
+    aggregates leave them.
+\end{itemize}
+
+\noindent For covariate $l$, the pooled standard deviation is computed once, before matching,
+from all treated and all control patients:
+\[
+  s_l^2 = \tfrac12\bigl(s_{t,l}^2 + s_{c,l}^2\bigr),
+\]
+where $s_{t,l}^2$ and $s_{c,l}^2$ are the sample variances among the treated and among the
+controls.
+
+\section{The pipeline}
+\begin{enumerate}
+  \item \textbf{Covariate selection:} choose $\Shat \subseteq \{1,\dots,p\}$ (Section~3).
+  \item \textbf{Matching on $\Shat$:} find each treated patient's 4 nearest controls, with
+    replacement, under a weighted distance. The weights are either equal or chosen by a
+    genetic search for balance (Section~4).
+  \item \textbf{Prognostic score:} fit $\hat m_0(x) \approx E[Y(0) \mid X = x]$ on the
+    controls, using all covariates, with cross-fitting (Section~5).
+  \item \textbf{Bias-adjusted estimate:} correct the matching estimate with $\hat m_0$
+    (Section~5).
+\end{enumerate}
+
+\section{Covariate selection: outcome LASSO among the controls}
+
+\paragraph{Standardization.}
+For each covariate that is not constant among the controls,
+$z_{il} = (x_{il} - \bar x_{c,l}) / \hat\sigma_{c,l}$, with the controls' mean and
+standard deviation. Covariates that are constant among the controls are never selected.
+
+\paragraph{LASSO path.}
+For a penalty $\alpha > 0$,
+\[
+  \bigl(\hat\beta_0(\alpha), \hat\beta(\alpha)\bigr) = \argmin_{\beta_0,\,\beta}\;
+  \frac{1}{2 n_c} \sum_{i \in \Cset} \bigl(Y_i - \beta_0 - z_i^\top \beta\bigr)^2
+  + \alpha \lVert \beta \rVert_1 .
+\]
+The penalty grid $\mathcal{A}$ has 50 values, evenly spaced on the log scale, from
+$\alpha_{\max}$ down to $\alpha_{\max}/1000$. Here
+$\alpha_{\max} = \max_l \bigl|\sum_{i\in\Cset} z_{il}(Y_i - \bar Y_c)\bigr| / n_c$ is the
+smallest penalty at which every coefficient is zero.
+
+\noindent The loss is squared error for every outcome. For IST's binary outcome (death at 6
+months) the selection model is therefore a linear probability model.
+
+\paragraph{Cross-validation.}
+The controls are split at random into 5 folds $\Cset_1,\dots,\Cset_5$. Let
+$\hat\beta^{(-f)}(\alpha)$ denote the fit without fold $f$. Its held-out error is
+\[
+  \mathrm{MSE}_f(\alpha) = \frac{1}{|\Cset_f|} \sum_{i \in \Cset_f}
+  \bigl(Y_i - \hat\beta_0^{(-f)}(\alpha) - z_i^\top \hat\beta^{(-f)}(\alpha)\bigr)^2 .
+\]
+The cross-validation error and its standard error are
+\[
+  \mathrm{CV}(\alpha) = \frac{1}{5}\sum_{f=1}^{5} \mathrm{MSE}_f(\alpha),
+  \qquad
+  \mathrm{SE}(\alpha) = \frac{\mathrm{sd}_f\{\mathrm{MSE}_f(\alpha)\}}{\sqrt{5}} .
+\]
+
+\paragraph{One-standard-error rule.}
+Let $\alpha_{\min} = \argmin_{\alpha \in \mathcal{A}} \mathrm{CV}(\alpha)$. The chosen
+penalty is the largest one whose error is within one standard error of the minimum:
+\[
+  \alpha_{1\mathrm{se}} = \max\bigl\{\alpha \in \mathcal{A} :
+  \mathrm{CV}(\alpha) \le \mathrm{CV}(\alpha_{\min}) + \mathrm{SE}(\alpha_{\min})\bigr\}.
+\]
+The LASSO is refitted on all controls at $\alpha_{1\mathrm{se}}$, and
+\[
+  \Shat = \{\, l : \hat\beta_l(\alpha_{1\mathrm{se}}) \neq 0 \,\}.
+\]
+If $\Shat = \emptyset$, all covariates are used. This happened on 3.6\% of ACIC datasets
+and 1\% of IHDP datasets.
+
+\noindent The penalty $\alpha_{\min}$ itself keeps almost every covariate (27--28 of 31 on
+IST), so it barely selects; the stronger penalty $\alpha_{1\mathrm{se}}$ is the default.
+Median sizes of $\Shat$: 8 of 79 covariates (ACIC), 10--11 of 31 (IST), 11 of 25 (IHDP).
+
+\paragraph{Rationale.}
+Imbalance in covariates that predict $Y(0)$ is what biases the matching estimate of the
+ATT. Covariates that predict only treatment add variance without reducing bias, and fewer
+matching variables give closer matches. The risk is that a covariate that strongly
+predicts treatment but only weakly predicts the outcome gets dropped and stays unbalanced.
+On IST the dropped covariates were left clearly unbalanced (largest standardized difference
+0.28, against 0.09 with all covariates), without bias. The dropped covariates still enter
+the bias adjustment of Section~5.
+
+\paragraph{Variants compared.}
+\begin{enumerate}[label=(\alph*)]
+  \item No selection: all covariates.
+  \item The controls' outcome LASSO with $\alpha_{\min}$.
+  \item The controls' outcome LASSO with $\alpha_{1\mathrm{se}}$ (the method above).
+  \item Double selection (Belloni, Chernozhukov \& Hansen, 2014): the union of (c) and an
+    $\ell_1$-penalized logistic regression of $W$ on $X$.
+  \item The outcome-adaptive LASSO (Shortreed \& Ertefaie, 2017).
+  \item The outcome LASSO among the \emph{treated}, with $\alpha_{1\mathrm{se}}$ or
+    $\alpha_{\min}$. This is the same procedure with $\Tset$ in place of $\Cset$.
+\end{enumerate}
+
+\noindent In these experiments the LASSO was computed centrally on the pooled controls. A
+federated version can be computed from aggregates alone, because squared-error LASSO depends
+on the data only through the controls' counts, means, standard deviations, and the sums
+$\sum z_i z_i^\top$, $\sum z_i Y_i$, $\sum Y_i^2$, computed per fold for the
+cross-validation. That federated version is not yet implemented.
+
+\section{Matching on the selected covariates}
+
+\paragraph{Distance.}
+For weights $w_l > 0$, the distance between a treated patient $i$ and a control $j$ is
+\[
+  d_w(i,j)^2 = \sum_{l \in \Shat} w_l \,\frac{(x_{il} - x_{jl})^2}{s_l^2}.
+\]
+Each treated patient $i$ is matched to the set $J_w(i)$ of its $m = 4$ nearest controls,
+with replacement.
+
+\paragraph{Balance objective.}
+Matched controls count with multiplicity:
+\[
+  B(w) = \max_{l \in \Shat} \frac{\bigl|\bar x_{t,l} - \bar x^{\,w}_{c,l}\bigr|}{s_l},
+  \qquad
+  \bar x^{\,w}_{c,l} = \frac{1}{m\,n_t} \sum_{i \in \Tset} \sum_{j \in J_w(i)} x_{jl}.
+\]
+The denominator $s_l$ is fixed before matching, as Stuart (2010) recommends. A fixed
+denominator also prevents the search from lowering $B$ by inflating the matched controls'
+variance.
+
+\paragraph{Weights.}
+There are two options.
+\begin{itemize}
+  \item \textbf{Equal weights:} $w = \mathbf{1}$, which requires a single evaluation.
+  \item \textbf{Genetic search over $\log_{10} w \in [-2, 2]^{|\Shat|}$, minimizing
+    $B(w)$.} The settings are:
+    \begin{itemize}
+      \item population of 100, which includes $w = \mathbf{1}$;
+      \item tournament selection of size 2;
+      \item blend crossover (BLX-$0.5$);
+      \item Gaussian mutation (s.d.\ 0.25) of each gene with probability $1/|\Shat|$;
+      \item the best 100 of parents and children are kept;
+      \item the search stops after 10 generations without improvement, or after 100
+        generations.
+    \end{itemize}
+\end{itemize}
+
+\section{Prognostic outcome model and the bias-adjusted estimator}
+
+\paragraph{Features.}
+Every quantity that defines the features is computed from the treated patients, which
+costs no privacy.
+\begin{itemize}
+  \item Each covariate is mapped to $[-1,1]$ by the treated range $[a_l, b_l]$:
+    $\tilde x_l = 2\bigl(\mathrm{clip}(x_l, a_l, b_l) - a_l\bigr)/(b_l - a_l) - 1$.
+  \item Each continuous covariate also gets step indicators $\mathbf{1}\{x_l > c_{lk}\}$ at
+    the treated deciles $c_{l1} < \dots < c_{l9}$. The model is additive, with a step
+    function in each continuous covariate.
+  \item There is an intercept.
+  \item A cut point is dropped if it would leave fewer than 10 controls between two cut
+    points in any fold.
+\end{itemize}
+We write $\phi(x)$ for the feature vector.
+
+\paragraph{Cross-fitted ridge regression.}
+Each site splits its controls into 5 folds. For fold $f$ and penalty $\lambda$,
+\[
+  \hat\gamma^{(-f)}(\lambda) = \argmin_{\gamma}
+  \sum_{i \in \Cset \setminus \Cset_f} \bigl(Y_i - \phi(X_i)^\top \gamma\bigr)^2
+  + \lambda\, n_{-f} \lVert \gamma_{-0} \rVert_2^2,
+\]
+where $n_{-f}$ is the training size and the intercept is not penalized.
+\begin{itemize}
+  \item \textbf{Penalty:} $\lambda$ is chosen from $\{0\} \cup \{10^{-6},\dots,10^{3}\}$
+    (19 log-spaced values) to minimize the summed held-out squared error over the folds.
+  \item \textbf{Prediction:} a control in fold $f$ gets
+    $\hat m_0(X_i) = \phi(X_i)^\top \hat\gamma^{(-f)}$, so its own outcome does not
+    predict itself. Treated patients get the fit on all controls.
+  \item \textbf{Computation:} everything is computed from the per-fold sums
+    $\sum_{i\in\Cset_f}\phi_i\phi_i^\top$, $\sum_{i\in\Cset_f}\phi_i Y_i$ and
+    $\sum_{i\in\Cset_f} Y_i^2$, which are summed over sites by secure aggregation.
+\end{itemize}
+
+\paragraph{Estimator.}
+With the chosen weights $\hat w$,
+\[
+  \hat\tau = \frac{1}{n_t} \sum_{i \in \Tset}
+  \Bigl[\bigl(Y_i - \hat m_0(X_i)\bigr) - \frac{1}{m} \sum_{j \in J_{\hat w}(i)}
+  \bigl(Y_j - \hat m_0(X_j)\bigr)\Bigr].
+\]
+This is a regression adjustment in the spirit of Abadie \& Imbens (2011), with the outcome
+model fitted on all controls and cross-fitted. Without the adjustment, the ACIC RMSE more
+than doubles (0.498 against 0.213, equal weights).
+
+\section{Evaluation}
+\begin{itemize}
+  \item \textbf{ACIC 2016:} 77 settings $\times$ 20 replications (1{,}540 datasets).
+    \begin{itemize}
+      \item RMSE is computed per setting and then averaged over settings.
+      \item Two methods are compared by $\log(\mathrm{RMSE}_A/\mathrm{RMSE}_B)$ per setting.
+        We report the geometric mean ratio and $z$ = mean / standard error over the 77
+        settings.
+    \end{itemize}
+  \item \textbf{IST:} a semi-synthetic design from the International Stroke Trial.
+    \begin{itemize}
+      \item Real covariates (31) and real 6-month death serve as $Y(0)$; treatment and the
+        treatment effect are simulated, so the truth is exact.
+      \item There are 100 datasets each with about 235 and with 50 treated patients.
+    \end{itemize}
+  \item \textbf{IHDP:} 100 replications (25 covariates).
+  \item \textbf{Tests on IST and IHDP:} paired differences in squared error, with $z$ =
+    mean / standard error.
+  \item \textbf{Reading rule, fixed before the runs:} $|z| > 2$ is a difference. A method
+    that removes a release is adopted only if it is not worse on any dataset family and its
+    ACIC ratio is at most 1.02.
+\end{itemize}
+
+\section{Results}
+Table~\ref{tab:sel} shows matching with equal weights and the bias adjustment of
+Section~5; only the selection step differs. $z > 0$ means worse than the controls'
+1-SE LASSO.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Selection & ACIC: RMSE (ratio, $z$) & IST, 235 treated & IST, 50 treated & IHDP \\
+\midrule
+Controls' LASSO, 1-SE (method) & 0.213 & 0.0239 & 0.0480 & 0.359 \\
+Treated LASSO, 1-SE & 0.227 (1.05, $+1.6$) & 0.0276 ($+0.7$) & 0.0567 ($+1.2$) & 0.474 ($+1.5$) \\
+Treated LASSO, $\alpha_{\min}$ & 0.228 (1.06, $+2.1$) & 0.0289 ($+2.3$) & 0.0643 ($+2.4$) & 0.378 ($+0.2$) \\
+No selection & 0.239 (1.12, $+3.7$) & $z = -1.0$ & $z = +0.7$ & $z = +0.2$ \\
+\bottomrule
+\end{tabular}
+\caption{RMSE of the ATT estimate with $z$ in parentheses. For no selection on IST and
+IHDP only $z$ is shown: no detectable difference.}
+\label{tab:sel}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{The treated LASSO usually selects nothing when the treated are few.} With
+    $\alpha_{1\mathrm{se}}$ it was empty on 92--97\% of IST datasets and 68\% of IHDP
+    datasets, so it fell back to all covariates.
+  \item \textbf{The two selections overlap little:} the median Jaccard index of the
+    treated- and control-based sets is 0.20--0.36.
+  \item \textbf{Earlier comparisons.} Double selection and the $\alpha_{\min}$ LASSO did
+    not differ from no selection on IST. On ACIC the outcome-adaptive LASSO tied the 1-SE
+    outcome LASSO (an earlier pipeline, 770 datasets), with more communication rounds.
+    Double selection was not run on ACIC.
+  \item \textbf{The weight search on top of selection lowers the ACIC RMSE by a further
+    5\%} (0.213 to 0.202), at a median of 5{,}200 balance evaluations per dataset. It makes
+    no detectable difference on IST or IHDP.
+\end{itemize}
+
+\section{Privacy: what leaves the control sites}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{3.6cm}p{6.2cm}p{4.6cm}}
+\toprule
+Step & Released (aggregated over control sites) & Status \\
+\midrule
+Pooled SD & per covariate: $n_c$, $\sum x$, $\sum x^2$; once & marginal sums only \\
+Selection, controls' LASSO & per fold: counts, means, $\sum z z^\top$, $\sum zY$, $\sum Y^2$ &
+  same kind of release as the next row; not audited \\
+Selection, treated LASSO & nothing & no cost \\
+Prognostic score & per fold: $\sum \phi\phi^\top$, $\sum \phi Y$, $\sum Y^2$ &
+  membership attack on ACIC: AUROC 0.999 \\
+Matching & per weight vector: the 4 nearest controls of each treated patient (secure
+  comparison across sites) and the matched controls' $\sum x$, $\sum x^2$ &
+  1 evaluation (equal weights); median 5{,}200 (search, ACIC) \\
+Bias adjustment & per site: $\sum_j K_j (Y_j - \hat m_0(X_j))$, $K_j$ = times used; once & -- \\
+\bottomrule
+\end{tabular}
+\caption{Releases by step.}
+\end{table}
+
+\paragraph{Membership attack.}
+The attacker holds a candidate control's record $(x, y)$, the treated data, and samples
+from the same population. They decide whether the candidate is in the control data.
+\begin{itemize}
+  \item \textbf{Full per-fold sums of the prognostic model:}
+    \begin{itemize}
+      \item ACIC: AUROC 0.999, and 98\% of members detected at a 1\% false-positive rate;
+      \item IHDP: 0.75;
+      \item IST: 0.61.
+    \end{itemize}
+  \item \textbf{Coefficients only:} AUROC 0.51--0.57 on every family.
+\end{itemize}
+
+\paragraph{Differential privacy.}
+We added Gaussian noise to the per-fold sums for $(\varepsilon, 10^{-6})$-differential
+privacy per control (analytic Gaussian mechanism; Balle \& Wang, 2018). On ACIC this did
+not give a usable score. The best variant whose selection is also protected had a median
+$R^2$ for the treated patients' untreated outcomes of $0.02$ at $\varepsilon = 10$ and $-0.02$ at
+$\varepsilon = 3$, against $0.79$ for the full model without noise.
+
+\section{Proposed strategy}
+\begin{enumerate}
+  \item \textbf{Keep the controls' 1-SE outcome LASSO.} It is the most accurate selection,
+    and it is what makes equal weights nearly as good as the search.
+  \item \textbf{Protect selection and the prognostic score together} \emph{(not yet
+    implemented)}.
+    \begin{itemize}
+      \item Both are functions of the same kind of per-fold sums over the controls.
+      \item Compute both inside secure computation, or at a trusted aggregator, and release
+        only $\Shat$ and the coefficients $\hat\gamma$.
+      \item For the coefficients, the attack above shows the leak is near chance. For
+        $\Shat$ alone it has not been measured; that is the next experiment.
+    \end{itemize}
+  \item \textbf{Fallback if that step is unavailable:} the treated LASSO. It releases
+    nothing from the controls and costs about 5\% RMSE on ACIC.
+  \item \textbf{Number of rounds:} equal weights need one matching evaluation; the search
+    gains a further 5\% on ACIC at about 5{,}200 evaluations.
+\end{enumerate}
+
+\section*{References}
+\begin{itemize}[leftmargin=*]
+  \item Abadie, A., \& Imbens, G. W. (2011). Bias-corrected matching estimators for average
+    treatment effects. \emph{Journal of Business \& Economic Statistics}, 29(1), 1--11.
+  \item Balle, B., \& Wang, Y.-X. (2018). Improving the Gaussian mechanism for differential
+    privacy: Analytical calibration and optimal denoising. \emph{ICML}.
+  \item Belloni, A., Chernozhukov, V., \& Hansen, C. (2014). Inference on treatment effects
+    after selection among high-dimensional controls. \emph{Review of Economic Studies},
+    81(2), 608--650.
+  \item Diamond, A., \& Sekhon, J. S. (2013). Genetic matching for estimating causal
+    effects. \emph{Review of Economics and Statistics}, 95(3), 932--945.
+  \item Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \emph{The Elements of
+    Statistical Learning} (2nd ed.). Springer. (One-standard-error rule.)
+  \item Shortreed, S. M., \& Ertefaie, A. (2017). Outcome-adaptive lasso: Variable
+    selection for causal inference. \emph{Biometrics}, 73(4), 1111--1122.
+  \item Stuart, E. A. (2010). Matching methods for causal inference: A review and a look
+    forward. \emph{Statistical Science}, 25(1), 1--21.
+  \item Tibshirani, R. (1996). Regression shrinkage and selection via the lasso.
+    \emph{Journal of the Royal Statistical Society, Series B}, 58(1), 267--288.
+\end{itemize}
+
+\end{document}

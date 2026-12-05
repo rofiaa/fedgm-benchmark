@@ -105,6 +105,18 @@ def capped_configs():
             for g in CAPS]
 
 
+def seltreated_configs():
+    """docs/fedgm_selection.md, Part III: equal weights (FedMaha), selection by the outcome
+    LASSO among the controls (sel_c = fgm_sel) or among the treated (sel_t), the only
+    difference (same dataset seed)."""
+    return [multi(name, same_seed(fedgm_select.estimate_multi), ["FedMaha"],
+                  select=sel, rule=rule, prognostic=False, empty="all",
+                  ba_models=BA_MODELS, target="ATT", **FIX)
+            for name, sel, rule in (("sel_c", "outcome", "1se"),
+                                    ("sel_t", "outcome_treated", "1se"),
+                                    ("sel_t_min", "outcome_treated", "min"))]
+
+
 def normaliser_configs():
     """docs/fedgm_normaliser.md: fgms_sel with each normaliser, the only difference
     (same dataset seed). nm_pdiag is fgms_sel itself (reproduction check)."""
@@ -112,3 +124,74 @@ def normaliser_configs():
                   select="outcome", rule="1se", prognostic=False, empty="all",
                   ba_models=BA_MODELS, target="ATT", **dict(FIX, sigma=sigma))
             for name, sigma in NORMALISERS.items()]
+
+
+def calibration_configs():
+    """docs/fedgm_calibration.md: the no-search pipeline (sel_c = fgm_sel) with entropy
+    balancing, alone and as a calibration of the matched controls, all from one call per
+    dataset (same dataset seed), so every arm pairs exactly with FedMaha-BA@binned_t."""
+    return [multi("cal", same_seed(fedgm_select.estimate_multi), ["FedMaha"],
+                  select="outcome", rule="1se", prognostic=False, empty="all",
+                  ba_models=("binned_t",), target="ATT", calibrate=("sel", "all"),
+                  eb=("sel", "all"), **FIX)]
+
+
+OBJECTIVE_ARMS = {"ob_max": "max_smd", "ob_mean": "mean_smd", "ob_wsmd": "wsmd",
+                  "ob_w1": "w1_binned", "ob_mmd": "mmd_rff"}
+
+
+def objswap_configs():
+    """docs/fedgm_objective_swap.md: fgms_sel with each search objective, the only
+    difference (same dataset seed, same selection and GA stream). ob_max (the current
+    objective) also gives FedMaha and the no-search FedLW (LASSO-slope distance weights)."""
+    sel = dict(select="outcome", rule="1se", prognostic=False, empty="all",
+               ba_models=("binned_t",), target="ATT", **FIX)
+    return [multi(name, same_seed(fedgm_select.estimate_multi),
+                  ["FedGM", "FedMaha", "FedLW"] if name == "ob_max" else ["FedGM"],
+                  objective=obj, lasso_weights=name == "ob_max", **sel)
+            for name, obj in OBJECTIVE_ARMS.items()]
+
+
+GAMMA_GRID = tuple(np.round(np.linspace(0.0, 2.0, 51), 10))
+
+
+def fewer_rounds_configs():
+    """docs/fedgm_fewer_rounds.md: fgms_sel with the search replaced, objective max |SMD|.
+    "fr": A = warm-started GA (FedGM), B = one-round γ grid (FedGrid), C = local search per
+    control site, best proposal chosen globally (FedSite), and FedLW (pairing check with
+    ob_max). "fr_w1": A with the binned W1 objective. Reference: ob_max in
+    results/fedgm_objswap_<fam> (same machine)."""
+    sel = dict(select="outcome", rule="1se", prognostic=False, empty="all",
+               ba_models=("binned_t",), target="ATT", **FIX)
+    return [multi("fr", same_seed(fedgm_select.estimate_multi),
+                  ["FedGM", "FedGrid", "FedSite", "FedLW"], lasso_weights=True,
+                  warm_start=True, gamma_grid=GAMMA_GRID, site_search=True, **sel),
+            multi("fr_w1", same_seed(fedgm_select.estimate_multi), ["FedGM"],
+                  objective="w1_binned", warm_start=True, **sel)]
+
+
+def doublesel_configs():
+    """docs/fedgm_selection.md, Part IV: equal weights (FedMaha), covariates selected by the
+    outcome LASSO among controls (ds_out, current), by double selection (ds_double: union
+    with an L1-logistic LASSO of W on X) or by the outcome-adaptive LASSO (ds_oal); the only
+    difference (same dataset seed)."""
+    return [multi(name, same_seed(fedgm_select.estimate_multi), ["FedMaha"],
+                  select=sel, rule="1se", prognostic=False, empty="all",
+                  ba_models=("binned_t",), target="ATT", **FIX)
+            for name, sel in (("ds_out", "outcome"), ("ds_double", "double"),
+                              ("ds_oal", "oal"))]
+
+
+STOP_RULES = {**{f"Stop_k{k}_w{w}": ("tol", k, w) for k in (0.05, 0.1, 0.25, 0.5) for w in (2, 3, 4)},
+              **{f"Stop_match_w{w}": ("match", 0.01, w) for w in (2, 3, 4)}}
+
+
+def stopping_configs():
+    """docs/fedgm_stopping.md: fgms_sel's full search, cold (sr_cold) and warm-started
+    (sr_warm), with every stopping rule read off the same logged search."""
+    sel = dict(select="outcome", rule="1se", prognostic=False, empty="all",
+               ba_models=("binned_t",), target="ATT", stop_rules=STOP_RULES, **FIX)
+    return [multi("sr_cold", same_seed(fedgm_select.estimate_multi),
+                  ["FedGM", "FedLW", *STOP_RULES], lasso_weights=True, **sel),
+            multi("sr_warm", same_seed(fedgm_select.estimate_multi),
+                  ["FedGM", *STOP_RULES], warm_start=True, **sel)]
