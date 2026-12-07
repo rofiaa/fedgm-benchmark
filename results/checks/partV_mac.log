@@ -1,0 +1,717 @@
+[IHDP_ATT] true ATE nan (MC SE nan)
+100 (scenario, rep) pairs to run, 0 already complete; 7 worker(s)
+[00:00:00] 1/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:02 (0.0 h left)
+[00:00:00] 2/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:01 (0.0 h left)
+[00:00:00] 3/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 4/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 5/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 6/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 7/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 8/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 9/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 10/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 11/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 12/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 13/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 14/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 15/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 16/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 17/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 18/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 19/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 20/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 21/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 22/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 23/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 24/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 25/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 26/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 27/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 28/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 29/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 30/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 31/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 32/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:00] 33/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 34/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 35/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 36/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 37/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 38/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 39/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 40/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 41/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 42/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 43/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 44/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 45/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 46/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 47/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 48/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 49/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 50/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 51/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 52/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 53/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 54/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 55/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 56/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 57/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 58/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 59/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 60/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 61/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 62/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 63/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 64/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 65/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 66/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 67/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 68/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 69/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 70/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:01] 71/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 72/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 73/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 74/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 75/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 76/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 77/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 78/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 79/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 80/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 81/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 82/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 83/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 84/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 85/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 86/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 87/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 88/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 89/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 90/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 91/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 92/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 93/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 94/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 95/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 96/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 97/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 98/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 99/100 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:02] 100/100 (scenario, rep) done; elapsed 0.00 h
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0003.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0001.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0000.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0002.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0005.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0006.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0004.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0007.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0008.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0012.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0009.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0013.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0010.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0011.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0016.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0014.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0015.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0020.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0019.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0018.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0021.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0023.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0017.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0022.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0024.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0025.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0026.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0027.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0028.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0031.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0030.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0029.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0032.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0033.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0035.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0036.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0037.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0034.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0038.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0040.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0039.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0041.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0042.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0043.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0044.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0045.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0046.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0047.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0048.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0050.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0049.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0051.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0054.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0052.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0053.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0055.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0056.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0057.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0058.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0059.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0062.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0060.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0063.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0061.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0064.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0065.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0066.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0069.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0070.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0067.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0071.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0068.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0072.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0073.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0075.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0074.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0079.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0078.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0077.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0080.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0082.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0081.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0084.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0085.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0076.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0083.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0086.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0087.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0089.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0088.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0090.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0091.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0092.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0093.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0094.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0095.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0098.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0099.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0097.csv
+wrote results/fedgm_union_ihdp/rows/IHDP_ATT/rep0096.csv
+done in 5s
+IHDP_DONE
+[single_arm] true ATE nan (MC SE nan)
+[single_arm_nt50] true ATE nan (MC SE nan)
+200 (scenario, rep) pairs to run, 0 already complete; 7 worker(s)
+[00:00:05] 1/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:06 (0.1 h left)
+[00:00:05] 2/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:03 (0.1 h left)
+[00:00:05] 3/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:02 (0.0 h left)
+[00:00:05] 4/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:01 (0.0 h left)
+[00:00:05] 5/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:01 (0.0 h left)
+[00:00:05] 6/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:01 (0.0 h left)
+[00:00:05] 7/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 8/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 9/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 10/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 11/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 12/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 13/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 14/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 15/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 16/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 17/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 18/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 19/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 20/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 21/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 22/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:05] 23/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 24/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 25/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 26/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 27/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 28/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 29/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 30/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 31/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 32/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 33/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 34/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 35/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 36/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 37/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 38/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 39/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 40/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 41/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 42/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 43/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 44/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 45/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 46/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 47/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 48/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 49/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 50/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 51/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 52/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 53/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 54/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 55/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 56/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 57/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 58/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 59/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 60/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 61/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 62/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 63/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 64/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 65/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:06] 66/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 67/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 68/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 69/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 70/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 71/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 72/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 73/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 74/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 75/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 76/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 77/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 78/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 79/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 80/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 81/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 82/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 83/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 84/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 85/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 86/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 87/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 88/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 89/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 90/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 91/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 92/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 93/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 94/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 95/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 96/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 97/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 98/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 99/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 100/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 101/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 102/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 103/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 104/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 105/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 106/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 107/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 108/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:07] 109/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 110/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 111/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 112/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 113/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 114/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 115/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 116/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 117/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 118/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 119/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 120/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 121/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 122/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 123/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 124/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 125/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 126/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 127/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 128/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 129/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 130/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 131/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 132/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 133/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 134/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 135/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 136/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 137/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 138/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 139/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 140/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 141/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 142/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 143/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 144/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 145/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 146/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 147/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 148/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 149/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 150/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 151/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 152/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 153/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:08] 154/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 155/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 156/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 157/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 158/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 159/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 160/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 161/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 162/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 163/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 164/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 165/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 166/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 167/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 168/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 169/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 170/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 171/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 172/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 173/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 174/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 175/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 176/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 177/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 178/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 179/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 180/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 181/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 182/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 183/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 184/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 185/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 186/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 187/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 188/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 189/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 190/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 191/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 192/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 193/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 194/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 195/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 196/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 197/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 198/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 199/200 (scenario, rep) done; elapsed 0.00 h; projected finish Mon 00:00 (0.0 h left)
+[00:00:09] 200/200 (scenario, rep) done; elapsed 0.00 h
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0351.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0352.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0350.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0350.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0351.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0352.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0353.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0353.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0355.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0355.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0354.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0356.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0354.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0356.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0357.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0358.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0357.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0359.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0358.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0359.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0360.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0361.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0360.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0361.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0362.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0362.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0363.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0363.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0364.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0364.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0365.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0365.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0366.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0366.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0367.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0367.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0368.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0368.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0370.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0369.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0369.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0370.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0371.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0371.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0373.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0372.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0372.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0373.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0374.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0374.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0375.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0375.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0376.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0376.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0377.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0377.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0378.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0378.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0379.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0379.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0380.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0381.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0380.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0382.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0381.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0382.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0383.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0384.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0384.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0383.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0385.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0385.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0386.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0386.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0387.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0388.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0388.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0387.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0389.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0389.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0390.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0392.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0391.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0391.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0392.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0390.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0393.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0393.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0394.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0394.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0395.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0395.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0396.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0396.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0397.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0397.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0398.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0398.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0399.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0399.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0400.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0400.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0401.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0401.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0402.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0403.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0402.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0403.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0404.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0404.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0405.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0405.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0406.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0406.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0407.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0407.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0408.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0408.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0409.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0409.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0410.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0410.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0411.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0411.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0412.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0412.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0413.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0413.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0414.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0414.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0415.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0415.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0416.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0416.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0417.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0417.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0418.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0418.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0419.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0419.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0420.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0420.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0421.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0421.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0422.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0422.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0423.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0423.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0424.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0424.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0425.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0425.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0426.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0426.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0427.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0427.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0428.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0428.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0429.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0429.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0430.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0431.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0430.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0431.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0432.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0432.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0434.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0433.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0433.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0434.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0435.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0435.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0436.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0436.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0437.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0438.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0438.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0437.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0439.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0439.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0440.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0440.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0442.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0441.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0441.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0443.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0443.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0444.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0442.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0444.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0445.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0446.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0447.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0445.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0446.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0447.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0448.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0448.csv
+wrote results/fedgm_union_ist/rows/single_arm_nt50/rep0449.csv
+wrote results/fedgm_union_ist/rows/single_arm/rep0449.csv
+done in 7s
+IST_DONE
+                                                strong confounder  weak confounder  outcome only  instrument  noise  fallback   RMSE  RMSE no corr
+nc   curved rho n_t arm                                                                                                                           
+2000 False  0.0 235 ours: outcome LASSO (1-SE)                1.0             0.97           1.0        0.06   0.04       0.0  0.101         0.335
+                    outcome LASSO (min loss)                  1.0             1.00           1.0        0.50   0.45       0.0  0.107         0.455
+                    ours ∪ |SMD| > 0.5                        1.0             0.97           1.0        0.06   0.04       0.0  0.101         0.335
+                50  ours: outcome LASSO (1-SE)                1.0             0.97           1.0        0.02   0.04       0.0  0.220         0.410
+                    outcome LASSO (min loss)                  1.0             1.00           1.0        0.47   0.44       0.0  0.226         0.533
+                    ours ∪ |SMD| > 0.5                        1.0             0.98           1.0        0.23   0.04       0.0  0.216         0.418
+            0.5 235 ours: outcome LASSO (1-SE)                1.0             0.99           1.0        0.05   0.02       0.0  0.100         0.562
+                    outcome LASSO (min loss)                  1.0             1.00           1.0        0.33   0.32       0.0  0.102         0.729
+                    ours ∪ |SMD| > 0.5                        1.0             1.00           1.0        0.59   0.05       0.0  0.110         0.588
+                50  ours: outcome LASSO (1-SE)                1.0             1.00           1.0        0.09   0.02       0.0  0.195         0.606
+                    outcome LASSO (min loss)                  1.0             1.00           1.0        0.35   0.29       0.0  0.206         0.796
+                    ours ∪ |SMD| > 0.5                        1.0             1.00           1.0        0.73   0.09       0.0  0.192         0.639
+ROLES_DONE
+1/40
+2/40
+3/40
+4/40
+5/40
+6/40
+7/40
+8/40
+9/40
+10/40
+11/40
+12/40
+13/40
+14/40
+15/40
+16/40
+17/40
+18/40
+19/40
+20/40
+21/40
+22/40
+23/40
+24/40
+25/40
+26/40
+27/40
+28/40
+29/40
+30/40
+31/40
+32/40
+33/40
+34/40
+35/40
+36/40
+37/40
+38/40
+39/40
+40/40
+Medians over seeds
+                           max_smd  max_ks  max_logvr  smd_u74  smd_u75  n_sel       tau   sd_tau       se
+layout    arm    method                                                                                  
+psid_rand cur    FedGM      1.319   0.470      1.041    0.021    0.362    3.0  2629.399  353.316  795.148
+                 FedMaha    1.243   0.449      1.079    0.032    0.312    3.0  2730.745  228.406  797.978
+          smd05  FedGM      0.616   0.241      0.145    0.616    0.095    7.0  1349.574   89.666  883.077
+                 FedMaha    1.124   0.432      0.217    1.124    0.475    7.0  1457.478   60.666  931.842
+          min    FedGM      0.639   0.249      0.135    0.639    0.129    8.0  1320.636  124.747  884.785
+                 FedMaha    1.114   0.428      0.328    1.114    0.461    8.0  1575.123   71.446  928.839
+          w1     FedGM      1.255   0.459      1.042    0.036    0.309    3.0  2628.899  352.938  841.731
+          all    FedGM      0.646   0.251      0.135    0.646    0.139    8.0  1320.636  124.607  880.725
+          all_w1 FedGM      0.621   0.236      0.392    0.621    0.131    8.0  1557.707  256.974  964.108
+cps_rand  cur    FedGM      2.097   0.094      0.115    0.237    0.005    4.0  2144.277   48.485  632.192
+                 FedMaha    2.140   0.120      0.141    0.304    0.033    4.0  2164.350   12.697  667.844
+          smd05  FedGM      0.207   0.136      0.477    0.207    0.007    7.0  1970.559   72.283  693.922
+                 FedMaha    0.499   0.197      0.317    0.499    0.233    7.0  2365.812   19.818  728.850
+          min    FedGM      0.222   0.140      0.499    0.222    0.011    8.0  1819.459  114.997  695.445
+                 FedMaha    0.512   0.203      0.332    0.512    0.240    8.0  2250.142   72.759  735.355
+          w1     FedGM      2.135   0.066      0.128    0.167    0.033    4.0  2239.563   63.798  623.901
+          all    FedGM      0.215   0.137      0.490    0.215    0.018    8.0  1819.459  104.161  694.333
+          all_w1 FedGM      0.345   0.136      0.360    0.345    0.253    8.0  2099.847   53.958  749.488 
+
+Median |SMD| per covariate
+                           smd_age  smd_education  smd_black  smd_hispanic  smd_married  smd_nodegree  smd_re74  smd_re75  smd_u74  smd_u75
+layout    arm    method                                                                                                                   
+psid_rand cur    FedGM       1.32           0.00       0.82          0.17         1.27          0.03      0.00      0.00     0.02     0.36
+                 FedMaha     1.24           0.00       0.85          0.15         1.22          0.02      0.01      0.01     0.03     0.31
+          smd05  FedGM       0.04           0.01       0.00          0.19         0.00          0.02      0.04      0.03     0.62     0.09
+                 FedMaha     0.03           0.01       0.00          0.22         0.00          0.00      0.13      0.12     1.12     0.47
+          min    FedGM       0.05           0.02       0.00          0.00         0.00          0.04      0.05      0.04     0.64     0.13
+                 FedMaha     0.01           0.03       0.00          0.00         0.03          0.02      0.15      0.13     1.11     0.46
+          w1     FedGM       1.26           0.00       0.83          0.18         1.25          0.00      0.00      0.00     0.04     0.31
+          all    FedGM       0.05           0.01       0.00          0.00         0.00          0.04      0.05      0.04     0.65     0.14
+          all_w1 FedGM       0.08           0.03       0.00          0.00         0.00          0.11      0.05      0.05     0.62     0.13
+cps_rand  cur    FedGM       0.00           0.00       2.10          0.13         0.76          0.00      0.00      0.00     0.24     0.00
+                 FedMaha     0.00           0.01       2.14          0.09         0.82          0.02      0.00      0.00     0.30     0.03
+          smd05  FedGM       0.00           0.00       0.00          0.17         0.00          0.00      0.01      0.00     0.21     0.01
+                 FedMaha     0.04           0.00       0.00          0.15         0.00          0.00      0.01      0.01     0.50     0.23
+          min    FedGM       0.00           0.00       0.00          0.00         0.01          0.00      0.01      0.00     0.22     0.01
+                 FedMaha     0.05           0.00       0.00          0.00         0.00          0.00      0.01      0.01     0.51     0.24
+          w1     FedGM       0.00           0.01       2.14          0.12         0.77          0.03      0.00      0.02     0.17     0.03
+          all    FedGM       0.00           0.00       0.00          0.00         0.01          0.00      0.01      0.00     0.22     0.02
+          all_w1 FedGM       0.03           0.07       0.00          0.00         0.00          0.00      0.00      0.05     0.34     0.25 
+
+Selections (count over seeds)
+ layout     arm  
+cps_rand   cur                                    {'X1 X2 X7 X8': 20}
+           min      {'X1 X2 X3 X4 X5 X6 X7 X8': 19, 'X1 X2 X3 X4 X...
+           smd05                         {'X1 X2 X3 X5 X6 X7 X8': 20}
+psid_rand  cur                           {'X2 X7 X8': 18, 'X7 X8': 2}
+           min      {'X1 X2 X3 X4 X5 X6 X7 X8': 17, 'X1 X2 X3 X4 X...
+           smd05                         {'X1 X2 X3 X5 X6 X7 X8': 20}
+LALONDE_DONE

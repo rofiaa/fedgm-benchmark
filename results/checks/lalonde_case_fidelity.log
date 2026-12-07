@@ -1,0 +1,7 @@
+      layout  F1_max_rel_diff  n_selected  F3_max_rel_diff  F3_same_matches  F4_same_matches_final  F4_same_counts_as_pipeline  F4_abs_dtau_noBA  F4_abs_dtau_vs_pipeline
+0  psid_rand     1.329212e-14           3     3.889530e-14              1.0                   True                        True               0.0                      0.0
+1  psid_earn     1.329212e-14           3     4.677399e-14              1.0                   True                        True               0.0                      0.0
+2   cps_rand     8.838977e-14           4     3.412340e-13              1.0                   True                        True               0.0                      0.0
+3   cps_earn     8.838977e-14           4     1.853574e-13              1.0                   True                        True               0.0                      0.0
+4       both     1.570874e-13           4     3.748851e-13              1.0                   True                        True               0.0                      0.0
+~/miniforge3/envs/fedgm/bin/python -m experiments.checks.lalonde_case "$DW"    678.19s user 113.41s system 303% cpu 4:20.70 total

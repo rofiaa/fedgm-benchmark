@@ -1,4 +1,4 @@
-# The proposed heavy-tail-aware pipeline, against ours (design fixed 2026-12-04, before the run)
+nar# The proposed heavy-tail-aware pipeline, against ours (design fixed 2026-12-04, before the run)
 
 ## Question
 

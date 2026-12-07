@@ -79,8 +79,9 @@ def _sites(X, setting, rep):
 
 def load(rep, setting, target="ATE", with_truth=False):
     """Replication `rep` of ACIC 2016 setting `setting` (1..77): X1..X79, H, W, Y.
-    with_truth: also attach the noiseless untreated outcome as df.attrs["mu0"] (array,
-    row order of the frame), for scoring prognostic models (docs/prognostic_privacy.md)."""
+    with_truth: also attach the noiseless outcomes as df.attrs["mu0"], ["mu1"] (arrays,
+    row order of the frame), for scoring prognostic models (docs/prognostic_privacy.md) and
+    redrawing the noise (experiments/checks/ci_noise.py)."""
     if target not in ("ATE", "ATT"):
         raise ValueError("target must be 'ATE' or 'ATT'")
     _, acic, inp, _ = _r()
@@ -98,5 +99,5 @@ def load(rep, setting, target="ATE", with_truth=False):
     df.attrs["tau_true"] = df.attrs[f"{target.lower()}_true"]
     df.attrs["setting"] = int(setting)
     if with_truth:
-        df.attrs["mu0"] = mu0
+        df.attrs["mu0"], df.attrs["mu1"] = mu0, mu1
     return df

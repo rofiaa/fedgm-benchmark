@@ -1,0 +1,22 @@
+                             keep_X5  keep_X33  keep_X34  keep_X41  keep_X3  n_selected    rmse z_vs_ours
+cell                 arm                                                                                 
+lognormal_loglinear  binned     1.00      1.00       1.0      1.00     1.00       11.16  0.1236      -1.5
+                     group      1.00      1.00       1.0      1.00     1.00       14.48  0.1355       0.8
+                     ours       1.00      1.00       1.0      1.00     1.00       13.78  0.1317      None
+lognormal_saturating binned     1.00      1.00       1.0      1.00     1.00       13.20  0.1140      -2.3
+                     group      1.00      1.00       1.0      1.00     1.00       17.10  0.1214      -0.6
+                     ours       1.00      1.00       1.0      1.00     1.00       19.72  0.1235      None
+pareto_loglinear     binned     1.00      1.00       1.0      1.00     1.00       10.60  0.1105      -0.5
+                     group      1.00      1.00       1.0      1.00     1.00       12.98  0.1139       0.2
+                     ours       0.76      1.00       1.0      0.54     0.12        8.22  0.1127      None
+pareto_saturating    binned     1.00      1.00       1.0      1.00     1.00       12.48  0.1349      -1.2
+                     group      1.00      1.00       1.0      1.00     1.00       16.34  0.1443       0.8
+                     ours       0.00      0.98       1.0      0.00     0.00       13.84  0.1402      None
+               strong confounder  weak confounder  outcome only  instrument  noise  n_selected    rmse z_vs_ours
+cell   arm                                                                                                      
+curved binned               1.00             0.98           1.0        0.60   0.61       28.98  0.2381       8.1
+       group                1.00             0.89           1.0        0.22   0.12       15.21  0.2361       9.0
+       ours                 0.01             0.38           1.0        0.01   0.00        5.70  0.1629      None
+linear binned               1.00             0.99           1.0        0.09   0.02       12.87  0.1053       2.3
+       group                1.00             1.00           1.0        0.22   0.07       14.69  0.1032       0.8
+       ours                 1.00             0.99           1.0        0.05   0.02       12.58  0.1000      None

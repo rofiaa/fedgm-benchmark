@@ -1,0 +1,6 @@
+layout,F1_max_rel_diff,n_selected,F3_max_rel_diff,F3_same_matches,F4_same_matches_final,F4_same_counts_as_pipeline,F4_abs_dtau_noBA,F4_abs_dtau_vs_pipeline
+psid_rand,1.3292115096745725e-14,3,3.8895295396764135e-14,1.0,True,True,0.0,0.0
+psid_earn,1.3292115096745725e-14,3,4.6773990095052426e-14,1.0,True,True,0.0,0.0
+cps_rand,8.8389769286911e-14,4,3.4123403550738563e-13,1.0,True,True,0.0,0.0
+cps_earn,8.8389769286911e-14,4,1.853573633146273e-13,1.0,True,True,0.0,0.0
+both,1.5708740662159308e-13,4,3.7488513268768347e-13,1.0,True,True,0.0,0.0

@@ -182,6 +182,16 @@ def doublesel_configs():
                               ("ds_oal", "oal"))]
 
 
+def union_configs():
+    """docs/fedgm_selection.md, Part V: equal weights (FedMaha), the current 1-SE outcome LASSO (un_out),
+    its union with every covariate of raw |SMD| > 0.5 (un_smd05), and the minimum-loss LASSO (un_min); the
+    only difference (same dataset seed)."""
+    base = dict(select="outcome", prognostic=False, empty="all", ba_models=("binned_t",), target="ATT", **FIX)
+    return [multi(name, same_seed(fedgm_select.estimate_multi), ["FedMaha"], **base, **kw)
+            for name, kw in (("un_out", dict(rule="1se")), ("un_smd05", dict(rule="1se", smd_union=0.5)),
+                             ("un_min", dict(rule="min")))]
+
+
 STOP_RULES = {**{f"Stop_k{k}_w{w}": ("tol", k, w) for k in (0.05, 0.1, 0.25, 0.5) for w in (2, 3, 4)},
               **{f"Stop_match_w{w}": ("match", 0.01, w) for w in (2, 3, 4)}}
 

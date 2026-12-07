@@ -53,6 +53,9 @@ Before the weight search, choose what to match on:
   lasso_weights=True  adds the no-search estimand "FedLW": distance weights (b_j s_j)^2,
                       b = the LASSO slopes, s = pooled SDs (equal weights after the all-X
                       fallback). Both need select="outcome" and matching on X only.
+  lw_caps=(c, ...)    with lasso_weights: also "FedLWcap<100c>", FedLW's weights with no
+                      covariate above a share c of the total (excess spread over the others in
+                      proportion; equal weights if fewer than 1/c covariates); added 2026-12-06.
   Fewer search rounds (docs/fedgm_fewer_rounds.md, added 2026-12-03), with
   λ = (b_j s_j)^2 divided by its geometric mean (λ = 1 after the all-X fallback):
   warm_start=True     the "FedGM" GA starts around log10 λ (fedgm ga_init)
@@ -65,6 +68,11 @@ Before the weight search, choose what to match on:
   warm_power          the warm start is λ^warm_power (0.5 = |b_j s_j|, as proposed there)
   ba_models may include "huber_ridge" (src/estimators/huber_score.py)
   se=True             adds se_prop, se_pop, se_cond to the "-BA@k" rows (match_se)
+  smd_union=c         adds to the selection every covariate whose raw |SMD| (pooled SD of the
+                      unmatched sample) exceeds c: no extra round (the pooled SD's sums give the
+                      control means). Extras union_added (names), n_union_added. Not defined with the
+                      LASSO-slope options (an added covariate has no slope). Added 2026-12-06,
+                      docs/fedgm_selection.md Part V.
 Then fedgm.estimate_multi runs unchanged on those variables (draft normaliser S_t of the
 matching variables, max |SMD| objective over them, GA). max_smd is over all covariates.
 
@@ -103,6 +111,23 @@ from src.estimators.propensity import (clipped_logit, fed_logistic_newton,
 SELECTIONS = ("none", "outcome", "double", "oal", "outcome_treated")
 PS_MODELS = ("none", "logistic", "rqda", "oal")
 EB_COVARIATES = ("sel", "all")
+
+
+def cap_shares(w, cap):
+    """Weights rescaled to sum 1 with no entry above `cap`: capped entries set to cap, the rest
+    of the mass spread over the others in proportion to w (water-filling). Equal weights if
+    fewer than 1/cap entries are positive."""
+    w = np.asarray(w, float)
+    pos = w > 0
+    if pos.sum() * cap <= 1:
+        return pos / max(pos.sum(), 1)
+    s = w / w.sum()
+    capped = np.zeros(len(w), bool)
+    while (s > cap + 1e-12).any():
+        capped |= s > cap + 1e-12
+        free = ~capped
+        s = np.where(capped, cap, w * (1 - cap * capped.sum()) / w[free].sum())
+    return s
 
 
 def treated_scaling(X, W, kind):
@@ -184,8 +209,8 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
                    rule="min", seed=None, target="ATT", ps="none", match_x=True,
                    prog_model="quad", empty="nan", ba_models=(), calibrate=(), eb=(),
                    objective="max_smd", lasso_weights=False, warm_start=False,
-                   gamma_grid=None, site_search=False, x_transform=None, warm_power=1.0,
-                   se=False, **fedgm_cfg):
+                   gamma_grid=None, site_search=False, x_transform=None, warm_power=1.0, lw_caps=(),
+                   se=False, smd_union=None, **fedgm_cfg):
     """{estimand: result} as fedgm.estimate_multi, plus extras: select, prognostic,
     rule, ps, match_x, selected (covariate names), n_selected, n_selected_outcome,
     n_selected_treatment, prognostic_basis, selection_runtime (all pre-search work),
@@ -238,6 +263,16 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
                               rule=rule)
                  if select == "double" else np.array([], int))
     chosen = sorted(set(sel_y) | set(sel_w))
+    if smd_union is not None:
+        if need_slopes:
+            raise ValueError("smd_union is not defined with LASSO-slope weights or objectives")
+        if select == "none":
+            raise ValueError("smd_union needs a selection")
+        with np.errstate(divide="ignore", invalid="ignore"):
+            raw = np.abs(X[W == 1].mean(0) - X[W == 0].mean(0)) / fedgm.pooled_sd(X[W == 1], X[W == 0])
+        add = [j for j in np.flatnonzero(np.nan_to_num(raw) > smd_union) if j not in chosen]
+        chosen = sorted(set(chosen) | set(add))
+        more.update(union_added=[x_cols[j] for j in add], n_union_added=len(add))
     more["selection_empty"] = select != "none" and not chosen
     if more["selection_empty"] and empty == "all":   # G7: fall back to all covariates
         chosen = list(range(len(x_cols)))
@@ -253,7 +288,8 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
         if objective == "wsmd":
             fedgm_cfg = dict(fedgm_cfg, objective_weights=b)
         if lasso_weights:
-            fedgm_cfg = dict(fedgm_cfg, fixed_weights={"FedLW": lw})
+            fedgm_cfg = dict(fedgm_cfg, fixed_weights={
+                "FedLW": lw, **{f"FedLWcap{round(100 * c)}": cap_shares(lw, c) for c in lw_caps}})
         pos = lw[lw > 0]
         lam = lw / (np.exp(np.mean(np.log(pos))) if len(pos) else 1.0)
         if warm_start:
@@ -338,6 +374,7 @@ def estimate_multi(df, estimands=fedgm.ESTIMANDS, select="double", prognostic=Tr
                                match_on=Z, objective=objective, **fedgm_cfg)
     for base in [e for e in estimands
                  if e in fedgm.ESTIMANDS or e in ("FedLW", "FedGrid", "FedSite")
+                 or e in (fedgm_cfg.get("fixed_weights") or {})
                  or e in (fedgm_cfg.get("stop_rules") or {})]:
         uw = out[base]["unit_weights"].to_numpy()
         for k, mk in extra_ba.items():       # τ̂ − [mean_t m̂0 − Σ_c K_c m̂0_c / Σ_c K_c]

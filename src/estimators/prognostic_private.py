@@ -394,11 +394,14 @@ def partition_groups(labels, cells):
 PRIVATE_MODELS = ("quad_ridge", "binned_t")
 
 
-def control_score_private(X, Y, W, H, seed, model, level="L1", folds=5):
+def control_score_private(X, Y, W, H, seed, model, level="L1", folds=5, interact=None):
     """m̂0 for every row from the phase-1 candidates, as in the screen:
     - "quad_ridge": ridge on FedDSM's basis (main, squares, products), [−1, 1]-scaled;
     - "binned_t": ridge on main effects + 1{x > c} at the treated deciles; at L1, the
       k-rule keeps only thresholds with ≥ K_MIN controls per bin and fold.
+    interact: column indices of X (e.g. the top selected covariates); "binned_t" then also
+      gets their pairwise products z_i z_j (scaled, so still in [−1, 1]); added 2026-12-06
+      (docs/fedgm_ci.md, step 2).
     Controls cross-fitted, treated from all controls. Returns (m̂0, info)."""
     if model not in PRIVATE_MODELS:
         raise ValueError(f"model must be one of {PRIVATE_MODELS}")
@@ -410,5 +413,7 @@ def control_score_private(X, Y, W, H, seed, model, level="L1", folds=5):
         T, owner = bin_columns(X, pub)
         if level == "L1" and T.shape[1]:
             T = T[:, k_rule_columns(T, owner, fold_labels(W, H, 0, seed, folds), W == 0)]
-        F = np.column_stack([Z, T, np.ones(len(W))])
+        ix = [] if interact is None else list(interact)
+        P = [Z[:, [a]] * Z[:, [b]] for i, a in enumerate(ix) for b in ix[i + 1:]]
+        F = np.column_stack([Z, T, *P, np.ones(len(W))])
     return sums_ridge(F, Y, W, H, seed, level, pub, folds=folds)

@@ -192,3 +192,105 @@ RMSE of `FedMaha-BA@binned_t`; z > 0 = worse than the outcome LASSO. Selected = 
 - Without the bias adjustment both are far worse on ACIC (ratios 1.39 and 1.31, z > 13), against
   the expectation that double selection might help there: matching on more covariates gives
   worse matches on the ones that drive the outcome.
+
+## Part V (fixed 2026-12-06, before its run): keeping treatment-side confounders
+
+**Why.** On LaLonde (G36) the outcome LASSO keeps education, re74, re75 and drops age, black and married,
+which differ strongly between the NSW treated and PSID-1 controls (raw |SMD| 1.0–1.8) but predict re78 only
+weakly given earnings. After matching they stay unbalanced (|SMD| 0.8–1.3). Three cheap changes:
+
+- **(a) `un_smd05`:** the outcome LASSO's set ∪ every covariate with raw |SMD| > 0.5 (pooled SD of the
+  unmatched sample). No extra communication: the control means come from the sums the pooled SD already uses.
+  Risk: it also keeps instruments (treatment-only covariates) that differ that much.
+- **(c) `un_min`:** the outcome LASSO at the minimum-CV-loss penalty instead of 1-SE (no protocol change).
+- **(b) LaLonde only:** the binned Wasserstein-1 objective (`w1_binned`) instead of max |SMD|, on the same 8
+  covariates. Its bins are the treated deciles; with re74 / re75 zero for most treated, the lowest edge is 0,
+  so the zero-share gap enters the objective (as KS does in GenMatch's fitness; D&S 2013 match on the same 8
+  covariates, without u74 / u75). Target: the 1974 zero-share gap of FedGM-all (0.65 SD, max KS 0.25; G36).
+  (Replaced the first plan, adding u74 / u75 as covariates, before any run.)
+
+**Arms on the benchmarks** (as Part IV: equal weights, no search, all-X fallback, pooled diagonal normaliser,
+4 matches with replacement, `binned_t`; same dataset seed; only the selection changes): `un_out` (reference,
+the current 1-SE outcome LASSO), `un_smd05`, `un_min`. Data: ACIC reps 30–49 (1,540) and the 2×2 heavy-tail
+data reps 0–99 (400) on Narval; IST reps 350–449 (both cohorts) and IHDP reps 0–99 on the Mac. All arms of a
+dataset run on one machine. Configs `experiments/configs/fedgm_union_<fam>.py`, out `results/fedgm_union_<fam>`.
+Logged: number selected, number added by the union, max |SMD| over all covariates.
+
+**Instrument retention** (known roles): `experiments/checks/selection_roles.py union`, G22's design (40
+covariates: 4 strong confounders, 4 weak confounders = strong on treatment and weak on outcome, 4 outcome-only,
+4 instruments, 24 noise; ρ ∈ {0, 0.5}; 235 or 50 treated; 100 datasets each) with arms ours, min loss, and
+ours ∪ |SMD| > 0.5. Share of each role kept, RMSE with and without the correction.
+
+**LaLonde** (`experiments/checks/lalonde_selection.py`; PSID-1 and CPS-1, random 5-site layouts, seeds 0–19;
+balance measures and ATT as docs/lalonde_case.md): FedGM (full search) and FedMaha with the current selection,
+(a) and (c); and (b): FedGM with the current selection and FedGM-all (all 8), each with `w1_binned`.
+
+**Reading rule.**
+1. (a) or (c) becomes the default only if all three hold:
+   - on the benchmarks, RMSE of `FedMaha-BA@binned_t` is not worse in any family (paired z ≤ 2; ACIC: log RMSE
+     ratio over the 77 settings, as Part IV);
+   - in the roles design it keeps ≤ 10% of instruments and noise (G22's "appropriate" rule) in every setting;
+   - on LaLonde it brings the median max |SMD| of FedGM over the 8 covariates to ≤ 0.25 in both pools.
+   If (a) passes the first and third but not the second, it is reported as the fallback for poor overlap, with its
+   instrument cost.
+2. (b) closes the gap if, in both pools, FedGM-all with `w1_binned` has median |SMD| of the 1974 and 1975
+   zero indicators ≤ 0.10 and max KS ≤ 0.10, with max |SMD| over the 8 covariates no worse than 0.10 above
+   FedGM-all with max |SMD|. One data set: a pass supports "use w1_binned when covariates have point masses" as
+   a suggested guideline, to be checked on a zero-inflated simulation before it is a recommendation (w1_binned
+   was not better on heavy tails, G34, and 2–3% better on ACIC, G15).
+3. Expectations: (a) fixes LaLonde's balance and keeps more weak confounders, but also keeps instruments in the
+   roles design (their raw SMD under this treatment model is about 0.4–0.6), so it fails the instrument rule; on the
+   benchmarks it ties. (c) changes little on LaLonde (the dropped covariates' slopes are weak given earnings).
+   (b) narrows the zero-share gap; whether below 0.10 is uncertain (decile edges collapse at 0, so the zero mass
+   is one bin among few).
+
+### Part V results (2026-12-07; ACIC 1,540 and 2×2 400 on Narval; IST 200, IHDP 100, roles 400, LaLonde 40 on the Mac)
+
+**Benchmarks** (RMSE of `FedMaha-BA@binned_t`; z > 0 = worse than the current 1-SE LASSO):
+
+| Arm | ACIC (ratio, z) | 2×2 heavy tails | IST (both cohorts) | IHDP | Selected (ACIC median) |
+|---|---|---|---|---|---|
+| current (`un_out`) | 0.2271 | 0.1344 | 0.0379 | 0.359 | 8 |
+| (a) ∪ \|SMD\| > 0.5 | 0.984, −1.7 | tie (never adds) | 1.001, +0.1 | tie (never adds) | 8 (adds ≥ 1 in 7% of datasets) |
+| (c) min loss | 1.072, **+2.4** | 1.100, **+7.5** | 1.039, +1.1 | 1.121, +0.4 | 34 |
+
+(The reference ACIC RMSE differs from Part IV's 0.2129 on the same reps; not investigated. All comparisons are
+paired within this run.)
+
+**Roles design** (share kept; RMSE with the correction):
+
+| ρ, treated | arm | weak confounders | instruments | noise | RMSE (z vs ours) |
+|---|---|---|---|---|---|
+| 0, 235 | ours / min / union | 0.97 / 1.00 / 0.97 | 0.06 / 0.50 / 0.06 | 0.04 / 0.45 / 0.04 | 0.101 / 0.107 / 0.101 (0.0) |
+| 0, 50 | | 0.97 / 1.00 / 0.98 | 0.02 / 0.47 / **0.23** | 0.04 / 0.44 / 0.04 | 0.221 / 0.227 / 0.216 (−0.8) |
+| 0.5, 235 | | 0.99 / 1.00 / 1.00 | 0.05 / 0.33 / **0.59** | 0.02 / 0.32 / 0.05 | 0.100 / 0.102 / 0.110 (**+2.6**) |
+| 0.5, 50 | | 1.00 / 1.00 / 1.00 | 0.09 / 0.35 / **0.73** | 0.02 / 0.29 / 0.09 | 0.195 / 0.206 / 0.192 (−0.3) |
+
+**LaLonde** (median over 20 seeds; max |SMD| over the 8 covariates; the 1974 zero-earnings gap separately):
+
+| Pool | Arm | FedGM max \|SMD\| (8) | zero-share 1974 (SD) | max KS | ATT ($) |
+|---|---|---|---|---|---|
+| PSID-1 | current | 1.32 | 0.02 | 0.47 | 2,629 |
+| | (a) union (adds age, black, married, nodegree) | **0.19** | 0.62 | 0.24 | 1,350 |
+| | (c) min loss (all 8 in 17 / 20 seeds) | 0.05 | 0.64 | 0.25 | 1,321 |
+| | all 8, max \|SMD\| | 0.05 | 0.65 | 0.25 | 1,321 |
+| | (b) all 8, w1_binned | 0.11 | 0.62 | 0.24 | 1,558 |
+| CPS-1 | current | 2.10 (black) | 0.24 | 0.09 | 2,144 |
+| | (a) union | **0.17** | 0.21 | 0.14 | 1,971 |
+| | (c) min loss | 0.01 | 0.22 | 0.14 | 1,819 |
+| | all 8, max \|SMD\| | 0.01 | 0.22 | 0.14 | 1,819 |
+| | (b) all 8, w1_binned | 0.07 | **0.35** | 0.14 | 2,100 |
+
+Reference: centralized GenMatch (D&S settings, 5 seeds) leaves the same gap: zero-share 1974 0.44 (PSID-1) and
+0.30 (CPS-1), max KS 0.18 / 0.12, although its fitness contains KS tests.
+
+**Verdicts (rule fixed before the run):**
+- **(a) is not the default.** It passes the benchmarks (never worse; it rarely adds anything there) and LaLonde
+  (max |SMD| 0.19 / 0.17 ≤ 0.25), but keeps 23–73% of instruments in three of four roles settings (rule ≤ 10%), and
+  costs RMSE at ρ = 0.5, 235 treated (z +2.6). As fixed in the rule, it is **the documented fallback when raw
+  imbalance is large (poor overlap)**, with that instrument cost stated.
+- **(c) is rejected:** worse on ACIC (z +2.4) and the 2×2 (z +7.5), and keeps a third to a half of instruments and
+  noise. On LaLonde it keeps all 8 covariates (expectation wrong: it does not "change little").
+- **(b) does not close the zero-share gap** (0.62 PSID-1; 0.35 CPS-1, worse than max |SMD|'s 0.22); the guideline
+  "use w1_binned for point masses" is not supported. The decile edges give the zero mass one bin among several, and
+  max over covariates is dominated by others. Neither does GenMatch's KS fitness close it here.

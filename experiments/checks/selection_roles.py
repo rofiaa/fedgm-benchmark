@@ -19,6 +19,10 @@ curved (0.35 (x^2 - 1) instead of 0.5 x), which a linear LASSO cannot see; rho =
 
     python -m experiments.checks.selection_roles          # -> results/checks/selection_roles.csv
     python -m experiments.checks.selection_roles stress   # -> results/checks/selection_roles_stress.csv
+    python -m experiments.checks.selection_roles union    # -> results/checks/selection_roles_union.csv
+
+union (docs/fedgm_selection.md Part V, fixed 2026-12-06 before the run): the main design with arms ours, min
+loss and ours ∪ raw |SMD| > 0.5; instrument retention of the union.
 """
 
 import sys
@@ -64,12 +68,18 @@ def generate(seed, n_t, rho, nc=NC, curved=False):
     return df
 
 
+UNION_ARMS = {"ours: outcome LASSO (1-SE)": dict(select="outcome", rule="1se"),
+              "outcome LASSO (min loss)": dict(select="outcome", rule="min"),
+              "ours ∪ |SMD| > 0.5": dict(select="outcome", rule="1se", smd_union=0.5)}
+
+
 def one(job):
     warnings.filterwarnings("ignore")
-    rho, n_t, seed, nc, curved = job
+    rho, n_t, seed, nc, curved, *mode = job
     df, r, rows = generate(seed, n_t, rho, nc, curved), roles(), []
     true = [j for j in range(P) if r[j] not in ("instrument", "noise")]
-    for arm, cfg in {**ARMS, "true set (reference)": dict(select="outcome", rule="1se")}.items():
+    arms = UNION_ARMS if mode == ["union"] else {**ARMS, "true set (reference)": dict(select="outcome", rule="1se")}
+    for arm, cfg in arms.items():
         orig = fedgm_select.lasso_select
         if arm.startswith("true"):
             fedgm_select.lasso_select = lambda *a, **k: np.array(true)
@@ -85,12 +95,14 @@ def one(job):
 
 
 if __name__ == "__main__":
-    stress = sys.argv[1:] == ["stress"]
+    mode = sys.argv[1] if sys.argv[1:] else ""
+    stress, union = mode == "stress", mode == "union"
     jobs = ([(0.5, 235, s, *v) for v in ((600, False), (NC, True)) for s in range(100)] if stress else
-            [(rho, nt, s, NC, False) for rho in (0.0, 0.5) for nt in (235, 50) for s in range(100)])
+            [(rho, nt, s, NC, False, *(["union"] if union else [])) for rho in (0.0, 0.5) for nt in (235, 50)
+             for s in range(100)])
     with Pool(7) as pool:
         d = pd.DataFrame([x for r in pool.imap_unordered(one, jobs, chunksize=2) for x in r])
-    d.to_csv("results/checks/selection_roles%s.csv" % ("_stress" if stress else ""), index=False)
+    d.to_csv("results/checks/selection_roles%s.csv" % (f"_{mode}" if mode else ""), index=False)
     g = d.groupby(["nc", "curved", "rho", "n_t", "arm"], sort=False)
     t = g[list(ROLES) + ["fallback"]].mean().round(2)
     t["RMSE"], t["RMSE no corr"] = g.err.apply(lambda v: np.sqrt(np.mean(v ** 2))).round(3), \

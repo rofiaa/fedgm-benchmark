@@ -421,8 +421,9 @@ def estimate_multi(df, estimands=ESTIMANDS, sigma="treated_raw", m=1, seed=None,
       longest local search (not federated rounds).
     stop_rules (docs/fedgm_stopping.md, added 2026-12-04): {estimand name: rule}, the weights
       the "FedGM" search had when the rule would have stopped it (needs "FedGM" requested).
-      Rules: ("tol", kappa, wait), tolerance kappa * sqrt(1/n_t + 1/(m n_t)), or
-      ("match", share, wait)."""
+      Rules: ("tol", kappa, wait), tolerance kappa * sqrt(1/n_t + 1/(m n_t)),
+      ("match", share, wait), or ("gen", G, None): the best weights after generation G (a capped
+      search, as max_generations=G; added 2026-12-06)."""
     t0 = time.perf_counter()
     if objective not in OBJECTIVES:
         raise ValueError(f"objective must be one of {OBJECTIVES}")
@@ -489,8 +490,11 @@ def estimate_multi(df, estimands=ESTIMANDS, sigma="treated_raw", m=1, seed=None,
                             same = i and np.array_equal(h, hist[i - 1][0])
                             sets.append(sets[-1] if same else np.sort(run(10.0 ** h)[0], axis=1))
                     g = stability_stop(sets, a, wait)
+                elif kind == "gen":           # a fixed cap: the best after generation a (G14 read off)
+                    g = min(int(a), len(hist) - 1)
                 else:
-                    raise ValueError("stop rules are ('tol', kappa, wait) or ('match', share, wait)")
+                    raise ValueError("stop rules are ('tol', kappa, wait), ('match', share, wait) "
+                                     "or ('gen', G, None)")
                 fits[k] = (10.0 ** hist[g][0], g, params["pop_size"] * (g + 1))
         fit_extras["FedGM"] = {"ga_init": ga_init is not None}
     for k, cands in (candidates or {}).items():

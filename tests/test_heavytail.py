@@ -44,8 +44,9 @@ def test_standard_errors_cover_in_a_simple_design():
         rt, rc = 1 + rng.normal(size=150), rng.normal(size=1500)
         idx = fedgm.assign(fedgm.distances(Zt, Zc, np.ones(1)), 4, None)
         tau = np.mean(rt - rc[idx].mean(1))
-        for k, s in att_standard_errors(Zt, Zc, idx, rt, rc).items():
-            hits[k] += abs(tau - 1) <= 1.96 * s
+        se = att_standard_errors(Zt, Zc, idx, rt, rc)
+        for k in hits:
+            hits[k] += abs(tau - 1) <= 1.96 * se[k]
     assert all(0.90 <= h / 200 <= 1.0 for h in hits.values()), hits
 
 
@@ -61,3 +62,15 @@ def test_the_proposed_pipeline_runs():
             r = out[f"FedGM-BA@{k}"]
             check_result(r)
             assert all(r[f"se_{v}"] > 0 for v in ("prop", "pop", "cond"))
+
+
+def test_2x2_cells_share_treatment_sites_and_truth():
+    from src.dgps import heavytail
+    cells = [heavytail.generate_2x2(3, t, s) for t in heavytail.TAILS_2X2 for s in heavytail.SHAPES_2X2]
+    for d in cells[1:]:
+        assert (d.W == cells[0].W).all() and (d.H == cells[0].H).all()
+        assert d.attrs["tau_true"] == cells[0].attrs["tau_true"]
+    assert (cells[0][list(heavytail.TAIL)] > 0).all().all()          # exp(Z) > 0
+    assert cells[2][list(heavytail.TAIL)].max().min() > cells[0][list(heavytail.TAIL)].max().max()
+    with pytest.raises(ValueError):
+        heavytail.generate_2x2(0, "t3", "loglinear")

@@ -35,7 +35,8 @@ Capped search (G14): complete. Treated-outcome selection (G12): complete.
 Entropy balancing (G13): complete. Objective swap (G15, `docs/fedgm_objective_swap.md`):
 complete (Narval).
 Fewer rounds (G17), double selection (G18), stopping
-rule (G19) and heavy tails (G20): complete (2026-12-04).
+rule (G19) and heavy tails (G20): complete (2026-12-04). Negative-control calibration (G24, G25), binned LASSO (G26), LASSO sample (G27): complete.
+Group LASSO (G28): complete. Tail type × outcome shape (`docs/fedgm_tail2x2.md`, G29): complete. Confidence intervals steps 1, 1b, 2 (`docs/fedgm_ci.md`, G30, G31, G33): complete. Capped weights on the 2×2 (G32), rounds and objectives on the 2×2 (G34): complete. E7 (privacy over the whole search, G35): complete.
 
 ## G1 (2026-11-19): matching with replacement costs nothing in accuracy on IST single-arm
 
@@ -850,3 +851,239 @@ ours, but keeps 85% of the weak confounders when covariates are correlated.
 assuming secure aggregation (only sums over all sites are seen). AUROC after 100 weightings (one search round): SMD 0.52–0.53, binned
 Wasserstein-1 0.52–0.56 (ACIC, IHDP, IST 235 and 50 treated). Wasserstein releases about 5× more numbers on ACIC (84 vs 17).
 - A lower bound: one attack, one round. The full search (about 52 rounds) and DP were not tested.
+
+## G24 (2026-12-05): negative-control calibration after matching detects hidden confounding reliably, but removes it only when the negative controls are as sensitive to it as the outcome
+
+`experiments/checks/nco_calibration.py` → `results/checks/nco_calibration.csv` (design fixed before the run). The
+calibration step of FLAT-WHITE (Tong et al., npj Health Systems 2026; Schuemie's empirical null) after our no-search
+pipeline (FedLW, 4 matches, ATT): the matches made for Y give each negative control an ATT; tau_l ~ N(b, sigma^2 +
+se_l^2) by ML; calibrated tau - b, SE sqrt(se^2 + sigma^2). Simulation: 20 covariates, hidden U, 235 treated / 2,000
+controls, 20 continuous negative controls, true ATT 1, 200 datasets per scenario. With our binned correction (refit
+per negative control), L = 20:
+
+| Scenario | RMSE uncal. → cal. | Coverage uncal. → cal. | CI width uncal. → cal. | Flag (b ≠ 0) |
+|---|---|---|---|---|
+| no hidden confounding | 0.103 → 0.087 | 0.945 → 0.985 | 0.38 → 0.39 | 47% |
+| exchangeable (NCOs as sensitive to U as Y) | 0.397 → **0.092** | 0.015 → 1.00 | 0.38 → 0.87 | 100% |
+| NCOs half as sensitive to U | 0.405 → 0.207 | 0.015 → **0.81** | 0.38 → 0.52 | 100% |
+| NCOs driven by other measured confounders | 0.410 → 0.095 | 0.010 → 1.00 | 0.38 → 0.83 | 100% |
+
+- Without the bias correction, the last scenario overcorrects (bias −0.21): the matches for Y leave the negative
+  controls' own confounders unbalanced. **Calibrate the bias-corrected estimates, with the correction refit per negative control.**
+- The flag fires in every hidden-confounding dataset (L = 5: 93–100%). In the no-confounding scenario it flags 47% (L = 20)
+  / 18% (L = 5): there it detects the correction's real residual bias (0.03–0.04), not hidden confounding.
+- Calibrated intervals are 2–2.3× wider; L = 5 gives RMSE 0.13 and coverage 0.95 in the exchangeable case.
+- Limits: favourable design (continuous, linear, Gaussian; Y's sensitivity equals the negative controls' mean; no rare
+  events; no survival outcome); no search; one simulation family. Rare binary negative controls (POG) not tested.
+
+## G25 (2026-12-05): on IST with 12 real negative controls, risk-difference calibration is harmless and its alarm is well calibrated; ratio-scale calibration adds bias
+
+`experiments/checks/nco_ist.py` → `results/checks/nco_ist.csv` (design fixed before the run). IST single_arm (235 treated),
+12 real 14-day events and non-trial treatments (1.3–12% prevalence) as negative controls; true effect 0 because the
+treatment is simulated. Hidden confounding by withholding consciousness, then also stroke subtype.
+- **Withholding them created almost no bias** in 6-month death (−0.008 / −0.010, SE 0.026): the other covariates stand
+  in for them. So this test cannot judge debiasing; G24 remains the only evidence on that.
+- **Risk-difference scale (with the correction):** RMSE unchanged (0.026–0.027), coverage 0.94–0.95, width +1%;
+  the alarm fires in 5–7% of datasets, about the nominal 5%.
+- **Log risk-ratio scale:** an apparent bias of +0.08 on the log scale in every scenario, confounding or not (few
+  events among 235 treated); coverage falls to 0.83–0.92. With rare negative controls and a small treated
+  group, calibrate on the risk-difference scale.
+
+## G26 (2026-12-05): a LASSO on binned covariates keeps the tail covariates, but under curved effects it keeps instruments and noise too, and matching gets worse
+
+`experiments/checks/binned_selection.py` → `results/checks/binned_selection.csv` (rule fixed before the run). Outcome LASSO
+(1-SE, controls) on the bias correction's basis (scaled covariate + treated-decile thresholds); no search,
+equal weights, binned_t correction.
+
+| Data | Kept: target covariates, ours → binned | Instruments / noise kept, binned | RMSE ours → binned (z) |
+|---|---|---|---|
+| 2×2, Pareto saturating | tail covariates: 0–100% (3 of 5 at 0%) → 100% | — | 0.140 → 0.135 (−1.2) |
+| 2×2, Pareto loglinear | 12–100% → 100% | — | 0.113 → 0.111 (−0.5) |
+| 2×2, lognormal cells | 100% → 100% | — | −1.5, −2.3 |
+| Curved confounders (40 covariates) | strong confounders 1% → **100%** | **60% / 61%** | 0.163 → **0.238 (+8.1)** |
+| Linear (40 covariates) | 100% → 100% | 9% / 2% | 0.100 → 0.105 (+2.3) |
+
+- **Not adopted under the rule** (z > 2 in the curved and linear simulations). Each covariate enters through ~10
+  columns, so noise covariates get ~10 chances. Lead: a group LASSO (one penalty per covariate).
+- Our correction already rescues most of the curved case: ours keeps 1% of strong confounders and still has RMSE 0.163.
+
+## G27 (2026-12-05): which patients the outcome LASSO uses (controls, treated, or all) makes no difference
+
+`experiments/checks/selection_sample.py` → `results/checks/selection_sample.csv` (Narval; design fixed 2026-12-04). No search,
+equal weights, binned_t correction; only the LASSO's sample differs. Paired z against controls, all |z| ≤ 1.5:
+ACIC RMSE 0.210 / 0.200 / 0.197 (controls / treated / all), IHDP 0.401 / 0.406 / 0.392, IST 0.024 / 0.032 / 0.026
+(50 treated: 0.048 / 0.057 / 0.047). The treated-only LASSO keeps nothing in 64% of IHDP and 91–97% of IST
+datasets (falls back to all covariates). Controls-only stays: it needs no treated outcomes and ties the others.
+
+## G28 (2026-12-05): a group LASSO keeps the right covariates without most of the noise, but accuracy does not improve; retention is not the bottleneck
+
+Same check as G26 (`experiments/checks/binned_selection.py`, arm "group", added after G26; same data and rule). Group LASSO
+(`src/estimators/group_lasso.py`, one penalty per covariate, orthonormalised groups, 1-SE) on the binned basis.
+
+| Data | Kept, group LASSO | Instruments / noise kept | RMSE ours → group (z) |
+|---|---|---|---|
+| Curved confounders | strong confounders **100%** (ours 1%) | 22% / 12% (binned: 60% / 61%) | 0.163 → **0.236 (+9.0)** |
+| Linear | 100% | 22% / 7% (ours 5% / 2%) | 0.100 → 0.103 (+0.8) |
+| 2×2 cells | every tail covariate 100% | — | z −0.6 to +0.8 |
+
+- **Not adopted** (z +9.0 under curved effects).
+- With 15 instead of 29 covariates it is as bad as the plain binned LASSO, so the extra noise was not what hurt.
+  Matching on the curved confounders themselves costs accuracy: the correction (all covariates, binned) already
+  handles them, and each added matching covariate makes the matches worse on the others.
+- So "keep every confounder" is the wrong target for this pipeline: keeping the tail covariates did not reduce error
+  in any 2×2 cell either. The matching set should hold what the correction cannot fix.
+
+## G29 (2026-12-05): tail heaviness, not only outcome shape, decides whether the search pays; the outcome-fit check ranks settings but not datasets
+
+`docs/fedgm_tail2x2.md` (design fixed before the run), config `experiments/configs/tail2x2.py`, Narval, 4 cells × 100
+ACIC-based datasets, ATT, binned_t correction. Paired z of the full search against no search (FedLW):
+
+| Cell | RMSE no search → full search | z | Stop_k0.25_w2: z | Δr² |
+|---|---|---|---|---|
+| lognormal, keeps rising | 0.091 → 0.089 | −0.9 | +1.1 | 0.06 |
+| lognormal, levels off | 0.087 → 0.079 | −2.5 | **+2.3** | 0.14 |
+| Pareto, keeps rising | 0.105 → 0.088 | **−4.7** | −2.9 | 0.28 |
+| Pareto, levels off | 0.153 → 0.110 | **−8.6** | −6.8 | 0.29 |
+
+- The search helps in both Pareto cells, against the pre-run expectation (levels-off cells only). G20's "insurance
+  when the outcome levels off" is revised: infinite-variance tails are the main trigger, shape a smaller one.
+- Δr² (binned minus linear CV fit among controls) orders the four cells exactly as the gain; within a cell it does
+  not predict the per-dataset gain (Spearman −0.05 to 0.25). A setting-level indicator; no threshold yet.
+- Post-hoc, unpaired (G28's datasets): the gain comes from correcting LASSO-slope weights that the Pareto tail
+  concentrates (79% on one covariate in Pareto-levels-off; equal weights beat FedLW there, 0.140 vs 0.153), not
+  from the tail covariates the LASSO drops (G28: keeping them does not help).
+- Stop_k0.25_w2 stops after about 3 rounds and is worse than no search in lognormal-levels-off; the same warm search
+  run to the end matches the cold one. G19's stopping rule is not confirmed here.
+
+## G30 (2026-12-05): confidence intervals, step 1: no candidate passes; ACIC's misses are mostly per-dataset bias
+
+`experiments/checks/ci_candidates.py` → `results/checks/ci/{acic,ihdp,ist}.csv`, `docs/fedgm_ci.md` (design fixed before
+the run). FedLW, binned_t correction; six variance candidates, with and without a bias allowance
+|τ̂(binned_t) − τ̂(quad_ridge)|. Coverage without / with allowance:
+
+| | cond | boot refit |
+|---|---|---|
+| ACIC (770) | 0.76 / 0.88 | 0.87 / **0.94** |
+| IST, 235 / 50 treated | 0.93 / 0.94, 0.96 / 0.97 | 0.94 / 0.96, 0.97 / 0.98 |
+| IHDP | **0.94** / 0.98 | 0.99 / 0.99 |
+
+- None meets the rule (92–98% everywhere). Boot refit + allowance reaches it on ACIC and IST but is about 1.5x too
+  wide on IHDP; `cond` is right on IHDP (sample-effect truth) and fails ACIC.
+- ACIC draws a new outcome surface in every replication (checked in `aciccomp2016`), so within-setting spread is
+  not variance; the earlier "SE 12% too small" (`docs/fedgm_ci.md` diagnosis) mixed bias into it. The allowance
+  adds 7–12 points of coverage on ACIC, more than any change of variance formula.
+- Next (proposal): a noise-only redraw check on ACIC to size the variance cleanly, then bias reduction or a
+  calibrated allowance.
+
+## G31 (2026-12-06): on ACIC with the outcome surface fixed, every SE is too large and bias is the real problem
+
+`experiments/checks/ci_noise.py` → `results/checks/ci/acic_noise.csv` (Narval, design fixed before the run;
+`docs/fedgm_ci.md` step 1b): ACIC replication 30 of the 77 settings, covariates, treatment and true outcomes fixed,
+the N(0, 1) noise redrawn 40 times, whole pipeline per draw.
+
+- **Variance:** SD of the centred error over the SE is 0.45–0.66 for all six candidates (`cond` 0.66, boot refit
+  0.45); coverage of the dataset's own mean 99–100%. No candidate has the right size.
+- **Bias:** median |bias| is 1.67 noise SDs (quartiles 0.79 / 3.07); 71% of datasets above 1. The allowance
+  |binned_t − quad_ridge| tracks it loosely (Spearman 0.42) and is 65% of it on average. Coverage of the truth
+  is as in step 1 (boot refit 0.87, with allowance 0.94): the too-wide SEs offset the bias. G30's "SE 12% too
+  small" is reversed.
+- **Post-hoc** (`experiments/checks/ci_noise_sigma.py`): `cond`'s nearest-neighbour noise variance is 6.2
+  (treated) and 3.1 (controls) against the true 1, inflated by signal left in the residuals (treatment-effect
+  heterogeneity among the treated, the correction's misfit); with the true variance `cond` is about right
+  (spread / SE 1.15).
+- Consequence for the CI work: shrink or bound the bias first (richer correction, calibrated allowance), and fix
+  `cond`'s variance estimate; a different variance formula alone cannot give honest intervals on ACIC.
+
+## G32 (2026-12-06): on heavy tails no zero- or one-round weighting replaces the search; G29's explanation is withdrawn
+
+`experiments/configs/tail2x2_cap.py` (design fixed before the run; `docs/fedgm_tail2x2.md`, follow-up), Narval, same
+400 datasets as G29 (FedLW reproduces exactly). Pareto cells, RMSE against full search 0.088 / 0.110:
+FedLW 0.105 / 0.153; capped at 25% 0.104 / 0.149; at 20% 0.107 / 0.152; equal weights 0.117 / 0.148; one-round γ grid
+0.105 / 0.142. Every arm is worse than the full search (z +4.7 to +9.0); the best recovers 26% of the gap. In the
+lognormal cells capping at 25% ties FedLW; equal weights and the grid are worse (z up to +8.7).
+- The search itself is needed on heavy tails. G29's post-hoc mechanism (weight concentration) is withdrawn:
+  de-concentrating the weights recovers at most 13%.
+
+## G33 (2026-12-06): ACIC's bias is the correction model's misfit; interactions do not fix it, and neither do treated-only variance models
+
+`experiments/checks/ba_interactions.py`, `experiments/checks/ci_noise_sigma.py` (designs fixed before the runs;
+`docs/fedgm_ci.md` step 2). On FedLW's matches, the true μ₀ as correction removes 93% of the bias (median |bias| / noise
+SD 1.79 → 0.16; ACIC RMSE 0.229 → 0.064). Products of the top 5 / 10 selected covariates leave the bias unchanged
+(ratio 0.99–1.00) and lower the RMSE by at most 4% (z −4.0); quad_ridge cuts the median bias 21%, RMSE not better.
+None adopted. For `cond`, a forest of Y(1) on the treated alone lowers the treated noise estimate from 6.2 to 2.7
+(truth 1), the controls' stays 3.2–4.8, and spread / SE reaches at most 0.74 (0.9–1.1 needed).
+- One cause for both: the outcome models capture too little of ACIC's surfaces. Next lead: a more flexible private
+  correction (treated-tree partitions filled by control leaf sums), checked for bias and variance together.
+
+## G34 (2026-12-06): on heavy tails the site-local search keeps the full search's gain with one global round; short global searches and other objectives do not
+
+`experiments/configs/tail2x2_rounds.py` (design fixed before the run; `docs/fedgm_tail2x2.md`, follow-up 2), Narval, the
+400 datasets of G29 (full search reproduced exactly).
+- **Site-local search** (each site searches on its own controls, one global round to pick the best proposal): recovers
+  91% / 97% of the gap in the Pareto cells (z +0.7 / +0.4 against the full search), ties FedLW in the lognormal cells.
+  The best fewer-round variant here, as on ACIC (G17). Its privacy cost is the sites' proposed weights, which E6/E7 do
+  not measure.
+- **Capped global searches:** 5 generations keep the gain in the Pareto cells (79%, 88%), but 1–10 generations are worse
+  than no search in the lognormal cells (z up to +4.4 against FedLW); 20 is the smallest safe cap.
+- **Objectives:** binned Wasserstein-1 and MMD are not better than max |SMD| (z +0.3 to +4.8); G15 does not extend
+  to heavy tails.
+
+## G35 (2026-12-06): under secure aggregation the whole search leaks no more than one round to the tracing attack
+
+`experiments/privacy/e7_search_release.py`, `docs/privacy_e7.md` (design fixed before the run). E6's game and attack
+replayed over every weighting the cold-start search evaluates (38–75 generations × 100), 80 datasets (IST, IHDP,
+ACIC, Pareto 2×2). AUROC after the whole search 0.50–0.55 (means 0.50–0.53, decile shares 0.52–0.55), never above
+the first round (0.51–0.56); TPR at 5% FPR 0.05–0.07. G23's one-round figure therefore stands for the full search,
+for this attack and under secure aggregation. Not covered: differencing attacks across nearby weightings, the
+site-local search's released proposals (G34), and the protocol without secure aggregation (E2/N18: most controls
+re-identified).
+
+
+## G36 (2026-12-06): LaLonde (PSID-1 part): the protocol reproduces the central pipeline exactly; the outcome LASSO leaves the treatment-side confounders unbalanced
+
+`experiments/checks/lalonde_case.py`, `docs/lalonde_case.md` (design fixed before the run). NSW-DW treated (185) vs
+PSID-1 (2,490) split into 5 sites at random or by prior earnings; seeds 0–19, placebo (re75) seeds 0–4. CPS-1,
+the two-survey layout and centralized GenMatch wait for Narval.
+- **Fidelity (all 5 layouts, CPS included):** pooled SDs and objective values from site messages match the central
+  ones to ~1e-13 on 1,001 weightings, with identical matches and Δτ̂ = $0; the outcome LASSO from per-site, per-fold
+  sums picks the same covariates in 100 / 100 (layout, seed) cases (slopes within $0.14 of sklearn's ~$500).
+- **Balance:** the LASSO keeps education, re74, re75 (18 / 20 seeds) and drops age, black and married, which stay
+  unbalanced (median |SMD| 1.32, 0.82, 1.27; age is worse than before matching, 1.01). The search on all 8 covariates
+  (FedGM-all) brings every mean within 0.05 but leaves the share with zero 1974 earnings off by 0.65 SD (IPW 0.82):
+  the zero inflation is not in the objective. Site-local search ≈ full search ≈ no search here (max |SMD| 1.23–1.32).
+- **ATT:** ours $2,565–2,829, FedGM-all $1,321–1,331, IPW $1,759, AIPW $2,053; none flagged against $1,794 (SE $671).
+- **Meta-analysis (single-arm):** by-earnings sites: one site −$19k, Q p ≈ 0, MetaLW −$2,606 (flagged), MetaAIPW
+  $1,859. Random sites: MetaAIPW $2,142 (Q p 0.66) but MetaLW $4,466, flagged in all 20 seeds: matching inside
+  500-control sites is far worse than matching on the pooled controls (FedLW $2,829).
+- **Placebo (re75, truth 0):** fails for every method with an SE: ours +$1,343–1,417 (CI excludes 0 in 60–80% of
+  seeds), FedGM-all −$1,900, IPW −$3,023, AIPW −$2,480 (100%), as Imbens & Xu report for these data.
+- For the paper: real-data support for the federated protocol's exactness; a warning that outcome-only selection
+  drops strong treatment-side confounders when overlap is poor (here the matched age gap grows).
+
+## G37 (2026-12-07): the raw-|SMD| union fixes LaLonde's balance at the price of instruments; lambda.min and w1_binned do not help
+
+`docs/fedgm_selection.md` Part V (rule fixed before the run). Equal weights, no search, binned_t; benchmarks ACIC
+1,540, 2×2 400 (Narval), IST 200, IHDP 100; G22's roles design 400; LaLonde PSID-1 / CPS-1 × 20 seeds.
+- **Union with raw |SMD| > 0.5:** benchmarks never worse (ACIC z −1.7; it adds a covariate in 7% of ACIC and 8% of
+  IST datasets, never in the 2×2 or IHDP). LaLonde: adds age, black, married, nodegree; FedGM's max |SMD| over the
+  8 covariates 1.32 → 0.19 (PSID-1), 2.10 → 0.17 (CPS-1). Roles design: instruments kept 6%, 23%, 59%, 73% (ours
+  2–9%); RMSE z +2.6 at ρ = 0.5, 235 treated. Not the default; the documented fallback under poor overlap.
+- **lambda.min:** ACIC z +2.4, 2×2 z +7.5; keeps 29–50% of instruments and noise. Rejected.
+- **w1_binned on all 8 LaLonde covariates:** zero-earnings gap 0.62 / 0.35 SD vs 0.65 / 0.22 with max |SMD|. Does
+  not close it; centralized GenMatch leaves 0.44 / 0.30 despite its KS fitness. No point-mass guideline.
+
+## G38 (2026-12-07): LaLonde complete: our search on all covariates balances as well as GenMatch; site-by-site matching fails only with small sites
+
+`docs/lalonde_case.md` part 2 (CPS-1 and both-survey layouts, 20 seeds; centralized GenMatch, D&S settings, 5 seeds;
+Narval).
+- **Balance:** FedGM-all's max |SMD| over the 8 covariates is 0.05 / 0.01 / 0.00 (PSID-1 / CPS-1 / both) vs
+  GenMatch's 0.15 / 0.03 / 0.03 and IPW's 0.08 / 0.06 / 0.05. All leave the 1974 zero-earnings gap (FedGM-all
+  0.65 / 0.21 / 0.33, GenMatch 0.44 / 0.30 / 0.19, IPW 0.82 / 0.65 / 0.66 SD). With the outcome LASSO, black stays
+  unbalanced on CPS-1 (2.09): G37's union is the fallback.
+- **GenMatch reproduction:** CPS-1 $1,541 (seed range 1,151–1,692) vs D&S $1,734; PSID-1 $288 vs $1,045, with
+  balance p-values 0.000–0.005 vs D&S's 0.029 (as genmatch-lalonde, N6).
+- **Meta-analysis:** with random CPS-1 sites of ~3,200 controls the matching meta-analysis agrees with pooled
+  matching (MetaLW $1,418, Q p 0.60); with PSID-1 sites of ~500 it fails ($4,466). Under earnings layouts both
+  meta-analyses break (Q p ≈ 0). The case for pooling controls: sparse or covariate-shifted sites.
+- **Placebo (re75)** fails almost everywhere; the only pass (80% of seeds) is ours with selection on both
+  surveys pooled.
